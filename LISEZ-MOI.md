@@ -73,7 +73,7 @@ Dans **Administration**, l'administrateur peut créer un profil personnalisé en
 ### Collecte, qualité et analyse
 - **Importer** : les profils autorisés, y compris l'administrateur, peuvent charger un CSV (5 Mo maximum) pour une rubrique. Téléchargez le modèle, vérifiez l'aperçu, puis confirmez : les fiches sont ajoutées au statut « Saisi » ; les doublons, fiches existantes et données invalides sont écartés.
 - **Saisie des données scolaires** : les rubriques Élémentaire, Cycle fondamental, Secondaire et Daara/EBJA comprennent aussi les nombres de tables-bancs en bon et mauvais état, tableaux, bureaux (mobilier), salles de classe fonctionnelles et non fonctionnelles.
-- **Qualité** : consultez la complétude, les fiches manquantes, les valeurs incohérentes et les saisies à valider pour l'année et l'IEF sélectionnées.
+- **Qualité** : filtrez par rubrique et type de contrôle, recherchez une anomalie, ouvrez les fiches à corriger, validez les saisies autorisées, complétez les fiches manquantes et exportez un rapport CSV.
 - **Analyses** : comparez les effectifs et indicateurs par IEF, observez leur évolution par année, exportez le rapport en CSV et demandez à l'assistant IA une interprétation argumentée et des recommandations.
 - **Synthèse DIPE** : l’outil réservé au DIPE présente les 10 sections et 19 tableaux du modèle. Les effectifs issus des fiches DIPE sont calculés automatiquement ; les autres indicateurs sont saisissables et sauvegardés par IEF et année scolaire. Le rapport peut être exporté en CSV ou imprimé en PDF. La consultation et la modification suivent les droits DIPE du profil.
 
