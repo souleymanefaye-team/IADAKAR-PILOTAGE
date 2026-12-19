@@ -5,7 +5,7 @@
 <title>Plateforme de pilotage et suivi – Académie de Dakar</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#F8FAFC;--sf:#FFFFFF;--tx:#0F172A;--mu:#475569;--bd:#E2E8F0;--pr:#006837;--pc:#FFFFFF;--ac:#A87916;--ok:#006837;--no:#B42318}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#F8FAFC;--sf:#FFFFFF;--tx:#0F172A;--mu:#64748B;--bd:#E2E8F0;--pr:#006837;--pc:#FFFFFF;--ac:#D97706;--ok:#006837;--no:#DC2626}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh}
@@ -23,7 +23,7 @@ h1{margin:0 0 4px;font-size:22px}h2{font-size:16px;margin:0 0 10px}
 .card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
 .grid .card{margin:0}.card h3{margin:0 0 4px;font-size:13px;color:var(--mu);font-weight:600}
 .big{font-size:26px;font-weight:700}.sm{font-size:12px;color:var(--mu)}
-.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--pr)}.bar.g i{background:var(--ac)}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--pr)}.bar.g i{background:var(--pr)}
 form,.fb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
 .fb{margin-bottom:16px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px}
 label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
@@ -63,7 +63,7 @@ textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8p
 .dipe-total{font-weight:700;background:color-mix(in srgb,var(--pr) 6%,var(--sf))}
 @media print{
  body{background:#fff!important;color:#111!important}
- header#hd,#dipe-report-actions,.fb{display:none!important}
+ #dipe-report-actions,.fb{display:none!important}
  main#app{width:100%;max-width:none;padding:0}
  details.dipe-section:not([open])>:not(summary){display:block!important}
  .dipe-section,.dipe-section .card{break-inside:avoid;box-shadow:none}
@@ -87,6 +87,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .brand-symbol{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:transparent;color:inherit;box-shadow:none}
 .senegal-flag{display:block;width:34px;height:auto;aspect-ratio:3/2;border-radius:3px;box-shadow:0 2px 7px rgba(0,0,0,.18)}
 .login-masthead b,.login-masthead span{display:block}.login-masthead b{font-size:13px;letter-spacing:.08em}.login-masthead span{color:var(--mu);font-size:12px;margin-top:3px}
+.login-official-copy{display:grid;gap:3px}.login-official-copy b{color:var(--mu);font-size:10px;font-weight:650;letter-spacing:.06em;line-height:1.35}.login-official-copy b:last-child{color:var(--tx);font-size:13px;font-weight:750;letter-spacing:.08em}
 .senegal-mark{display:flex;width:44px;height:8px;margin-left:auto;overflow:hidden;border-radius:99px}.senegal-mark i{flex:1}.senegal-mark i:nth-child(1){background:#168a56}.senegal-mark i:nth-child(2){background:#e8bc43}.senegal-mark i:nth-child(3){background:#d94a49}
 .login-date{margin-left:auto;color:var(--mu);font-size:12px;font-weight:650;text-transform:capitalize;white-space:nowrap}
 .login-layout{width:min(1080px,100%);margin:auto;padding:46px 28px 54px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(350px,.8fr);gap:clamp(44px,8vw,112px);align-items:center}
@@ -267,13 +268,116 @@ th,td{padding:9px 10px}
 }
 @media(max-width:380px){.tg,.grid{grid-template-columns:1fr}.account-copy{max-width:100px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+body{font-variant-numeric:tabular-nums lining-nums}
+body{display:flex;flex-direction:column;min-height:100vh}
+main#app{flex:1;min-height:0}
+body:not([data-in]) #app-footer{display:none}
+body:not([data-in]) #login{flex:1}
+.card,.bw,.fb{border:1px solid var(--bd);box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.rep .r3{display:block;color:var(--pr);font-size:10px;font-weight:650}
+.rep-inner{gap:16px}
+.rep-controls{display:flex;align-items:center;gap:14px;margin-left:auto}
+.year-control{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:11px;font-weight:650;white-space:nowrap}
+.year-control select{width:auto;min-height:36px;padding:6px 30px 6px 10px;border-color:var(--bd);background:var(--sf);font-size:12px;font-weight:700;color:var(--tx)}
+.rep .date-chip{margin-left:0;padding:0 0 0 14px;border-right:0;border-left:1px solid var(--bd)}
+.app-header-inner{gap:18px}
+.app-nav{gap:4px;overflow:visible}
+.app-nav .nav-link{position:relative;min-height:46px;padding:9px 10px;border-radius:0;background:transparent;color:var(--mu);font-size:12px;font-weight:650}
+.app-nav .nav-link:hover,.app-nav .nav-link.on{background:transparent;color:var(--pr)}
+.app-nav .nav-link::after{position:absolute;right:9px;bottom:0;left:9px;height:2px;border-radius:2px;background:transparent;content:""}
+.app-nav .nav-link.on::after{background:var(--pr)}
+.tools-menu{position:relative;flex:none}
+.tools-menu summary{display:flex;align-items:center;gap:6px;list-style:none}
+.tools-chevron{width:13px;height:13px;flex:none}
+.tools-menu summary::-webkit-details-marker{display:none}
+.tools-menu .nav-link{cursor:pointer}
+.tools-menu-popover{position:absolute;top:calc(100% + 6px);right:0;z-index:25;min-width:190px;padding:6px;border:1px solid var(--bd);border-radius:11px;background:var(--sf);box-shadow:0 12px 28px rgba(15,23,42,.12)}
+.tools-menu-popover .nav-link{width:100%;min-height:38px;justify-content:flex-start;padding:8px 10px;border:0;border-radius:7px;text-align:left}
+.tools-menu-popover .nav-link::after{display:none}
+.tools-menu-popover .nav-link:hover,.tools-menu-popover .nav-link.on{background:color-mix(in srgb,var(--pr) 8%,var(--sf))}
+.account-area{gap:8px;padding-left:12px}
+.account-avatar{border-radius:10px;background:color-mix(in srgb,var(--pr) 8%,var(--sf))}
+.account-area .btn{min-height:36px}
+.dashboard-tools{gap:8px}
+.dashboard-tools .heading-meta{display:none}
+.dashboard-tools .btn{display:inline-flex;align-items:center;gap:8px}
+.btn-icon{width:17px;height:17px;flex:none}
+.sort-button{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.sort-button:hover{color:var(--pr)}
+.sort-icon{width:14px;height:14px;flex:none}
+.dashboard-ief-table th{white-space:normal}
+.dashboard-ief-table th:first-child{min-width:150px}
+.dashboard-ief-table td{font-variant-numeric:tabular-nums lining-nums}
+.dashboard-ief-table tr[hidden]{display:none}
+.ief-status.pending{border-color:#fed7aa;background:#fff7ed;color:#9a3412}
+.institution-footer{width:min(1320px,100%);margin:0 auto;padding:18px clamp(18px,4vw,48px) 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--bd);color:var(--mu);font-size:11px}
+.institution-footer-copy{line-height:1.55}
+.institution-footer-meta{display:flex;align-items:center;gap:14px;white-space:nowrap}
+.institution-footer-version{color:var(--tx);font-weight:700;letter-spacing:.03em}
+.system-status{display:inline-flex;align-items:center;gap:7px;color:var(--ok);font-weight:650}
+.system-status::before{display:none}
+.footer-status-icon{width:15px;height:15px}
+.system-status.loading{color:var(--ac)}
+.system-status.error,.system-status.offline{color:var(--no)}
+#login-footer{width:100%;padding:16px 28px 20px}
+#app-footer{margin-top:auto}
+.tile .tile-icon{stroke-width:1.75}
+.page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.page-actions .btn{display:inline-flex;align-items:center;gap:8px}
+.page-actions .btn-icon{width:16px;height:16px}
+.data-table-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--sf)}
+.dashboard-ief-table{min-width:880px}
+.dashboard-ief-table th,.dashboard-ief-table td{padding:9px 11px}
+.dashboard-ief-table .btn{min-height:34px;padding:6px 10px}
+.login-point-icon{width:15px;height:15px;color:var(--pr);stroke-width:1.75}
+.login-card-mark{display:grid;place-items:center}
+.login-card-mark svg{width:19px;height:19px;stroke-width:1.75}
+.login-arrow{width:17px;height:17px;stroke-width:1.75}
+@media(max-width:1100px){
+ .rep-controls{gap:9px}
+ .app-header-inner{align-items:flex-start}
+ .app-nav{order:3;flex:0 0 100%;width:100%;overflow-x:auto;overflow-y:visible}
+ .account-area{margin-left:auto}
+}
+@media(max-width:760px){
+ .rep-controls{flex-wrap:wrap;justify-content:flex-end}
+ .year-control{font-size:10px}
+ .year-control select{min-height:34px}
+ .institution-footer{align-items:flex-start;flex-direction:column;padding:15px 18px}
+ .institution-footer-meta{width:100%;justify-content:space-between;flex-wrap:wrap}
+ .app-header-inner{gap:5px}
+ .app-nav{padding-bottom:1px}
+}
+@media(max-width:480px){
+ .rep-inner{align-items:flex-start}
+ .rep-controls{flex:1 1 100%;justify-content:flex-start;margin-left:46px}
+ .rep .date-chip{padding-left:9px}
+ .app-nav .nav-link{padding-right:8px;padding-left:8px;font-size:11px}
+ .tools-menu-popover{position:fixed;top:auto;right:12px}
+ .institution-footer-meta{align-items:flex-start;flex-direction:column;gap:7px}
+}
+@media print{
+ body{display:block;background:#fff!important;color:#111!important}
+ header#hd{position:static!important;box-shadow:none!important}
+ header#hd .strip{display:none!important}
+ header#hd .rep{padding:10px 0;border-bottom:1px solid #999;background:#fff}
+ header#hd .rep-inner{justify-content:flex-start}
+ header#hd .rep .r3{display:block}
+ header#hd .rep-controls{margin-left:auto}
+ header#hd .year-control select{appearance:none!important;border:0!important;background:transparent!important;color:#111!important}
+ main#app{width:100%;max-width:none;min-height:0;padding:18px 0}
+ #app-footer{width:100%;padding:12px 0}
+ .app-nav,.account-area,.tools-menu,.dashboard-tools,.page-actions,.fb,.tb,.dashboard-ief-filter,.row,.btn{display:none!important}
+ .card,.bw,.data-table-wrap{break-inside:avoid;box-shadow:none!important}
+ .dashboard-ief-table{min-width:0}
+}
 </style>
 </head>
 <body>
 <div id="login">
   <div class="login-masthead">
     <div class="brand-symbol" aria-hidden="true"><svg class="senegal-flag" viewBox="0 0 90 60" focusable="false"><rect width="30" height="60" fill="#00853f"/><rect x="30" width="30" height="60" fill="#fdef42"/><rect x="60" width="30" height="60" fill="#e31b23"/><polygon points="45,15 48.5,26.5 60.5,26.5 50.8,33.6 54.5,45 45,38 35.5,45 39.2,33.6 29.5,26.5 41.5,26.5" fill="#00853f"/></svg></div>
-    <div><b>INSPECTION D’ACADÉMIE DE DAKAR</b><span>Ministère de l’Éducation nationale · République du Sénégal</span></div>
+    <div class="login-official-copy"><b>RÉPUBLIQUE DU SÉNÉGAL</b><b>MINISTÈRE DE L’ÉDUCATION NATIONALE</b><b>INSPECTION D’ACADÉMIE DE DAKAR</b></div>
     <div class="login-date" aria-label="Date du jour à Dakar" data-dakar-date></div>
     <div class="senegal-mark" aria-label="Couleurs du Sénégal"><i></i><i></i><i></i></div>
   </div>
@@ -283,29 +387,30 @@ th,td{padding:9px 10px}
       <h1>Le pilotage éducatif,<br><em>plus clair, plus proche.</em></h1>
       <p>Un espace de travail partagé pour suivre les indicateurs, coordonner la collecte et éclairer les décisions de l’Académie.</p>
       <ul class="login-points">
-        <li><span class="point-mark" aria-hidden="true">✓</span>Collecte structurée par IEF</li>
-        <li><span class="point-mark" aria-hidden="true">✓</span>Indicateurs consolidés</li>
-        <li><span class="point-mark" aria-hidden="true">✓</span>Suivi des validations</li>
+        <li><span class="point-mark" aria-hidden="true"><svg class="login-point-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>Collecte structurée par IEF</li>
+        <li><span class="point-mark" aria-hidden="true"><svg class="login-point-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>Indicateurs consolidés</li>
+        <li><span class="point-mark" aria-hidden="true"><svg class="login-point-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>Suivi des validations</li>
       </ul>
     </section>
     <section class="login-card" aria-labelledby="login-title">
-      <div class="login-card-mark" aria-hidden="true">↗</div>
+      <div class="login-card-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></div>
       <p class="eyebrow">Espace sécurisé</p>
       <h2 id="login-title">Bienvenue</h2>
       <p class="login-help">Connectez-vous avec les identifiants fournis par votre administrateur.</p>
       <form id="lf">
         <div><label for="le">Adresse e-mail</label><input id="le" type="email" required autocomplete="username" placeholder="nom@exemple.sn"></div>
         <div><label for="lp">Mot de passe</label><input id="lp" type="password" required autocomplete="current-password" placeholder="Votre mot de passe"></div>
-        <button class="btn" type="submit"><span>Se connecter</span><span aria-hidden="true">→</span></button>
+        <button class="btn" type="submit"><span>Se connecter</span><svg class="login-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
       </form>
       <p class="login-policy">Accès réservé aux personnels habilités. Pour toute difficulté de connexion, contactez votre administrateur.</p>
       <div class="no" id="lmsg" role="status" aria-live="polite"></div>
     </section>
   </div>
-  <footer class="login-footer">INSPECTION D’ACADÉMIE DE DAKAR · Plateforme de pilotage et de suivi</footer>
+  <footer id="login-footer" class="institution-footer login-footer"></footer>
 </div>
 <header id="hd"></header>
 <main id="app"></main>
+<footer id="app-footer" class="institution-footer"></footer>
 <script>
 const AN=["2024-2025","2025-2026","2026-2027"],CUR=AN[2];
 const GEO={"Dakar-Plateau":["Plateau","Gorée","Médina","Fann-Point E-Amitié"],"Grand Dakar":["Grand Dakar","Biscuiterie","HLM","Dieuppeul-Derklé","Hann Bel-Air"],"Parcelles Assainies":["Parcelles Assainies","Cambérène","Patte d’Oie","Grand Yoff"],"Almadies":["Ngor","Ouakam","Yoff","Mermoz-Sacré-Cœur"]};
@@ -473,6 +578,7 @@ function sm(r,L){const s={};R[r].f.forEach(f=>s[f[0]]=0);L.forEach(x=>R[r].f.for
 const prev=()=>AN[AN.indexOf(F.an)-1];
 const lab=(p,customName="")=>p=="admin"?"Administrateur":p=="ia"||p=="dir"?"Inspection d’Académie":p=="pl"?"Planificateur":p[0]=="c"?(customName||PROFILES.find(x=>"c:"+x.id===p)?.nom||(ACTIVE_PROFILE&&"c:"+ACTIVE_PROFILE.id===p?ACTIVE_PROFILE.nom:"Profil personnalisé")):p[0]=="b"?"Chargé de bureau "+(R[p.slice(2)]||{t:p.slice(2)}).t:p[0]=="a"?"Agent IEF "+p.slice(2):"Inspecteur IEF "+p.slice(2);
 let USER="";
+let DASHBOARD_QUERY="",DASHBOARD_SORT={key:"name",direction:1};
 const dakarDateFormat=new Intl.DateTimeFormat("fr-SN",{timeZone:"Africa/Dakar",weekday:"long",day:"numeric",month:"long",year:"numeric"});
 function updateDakarDate(){
  const date=dakarDateFormat.format(new Date());
@@ -482,33 +588,37 @@ updateDakarDate();
 setInterval(updateDakarDate,60000);
 function menu(){
  const flag='<svg class="senegal-flag" viewBox="0 0 90 60" focusable="false"><rect width="30" height="60" fill="#00853f"/><rect x="30" width="30" height="60" fill="#fdef42"/><rect x="60" width="30" height="60" fill="#e31b23"/><polygon points="45,15 48.5,26.5 60.5,26.5 50.8,33.6 54.5,45 45,38 35.5,45 39.2,33.6 29.5,26.5 41.5,26.5" fill="#00853f"/></svg>';
- $("#hd").innerHTML=`<div class="rep"><div class="rep-inner"><div class="brand-symbol" aria-hidden="true">${flag}</div><div class="rep-copy"><b class="r1">RÉPUBLIQUE DU SÉNÉGAL</b><b class="r2">MINISTÈRE DE L’ÉDUCATION NATIONALE</b><b class="r3">INSPECTION D’ACADÉMIE DE DAKAR</b></div><div class="date-chip" aria-label="Date du jour à Dakar" data-dakar-date>${dakarDateFormat.format(new Date())}</div><span class="official-tag">Portail institutionnel</span></div></div>
+ const toolsActive=["pil","quality","pieces","users","adm"].includes(view);
+ $("#hd").innerHTML=`<div class="rep"><div class="rep-inner"><div class="brand-symbol" aria-hidden="true">${flag}</div><div class="rep-copy"><b class="r1">RÉPUBLIQUE DU SÉNÉGAL</b><b class="r2">MINISTÈRE DE L’ÉDUCATION NATIONALE</b><b class="r3">INSPECTION D’ACADÉMIE DE DAKAR</b></div><div class="rep-controls"><label class="year-control" for="global-year">Année scolaire<select id="global-year" aria-label="Sélecteur d’année scolaire" onchange="sf('an',this.value)">${AN.map(year=>`<option value="${year}"${year==F.an?" selected":""}>${year}</option>`).join("")}</select></label><div class="date-chip" aria-label="Date du jour à Dakar" data-dakar-date>${dakarDateFormat.format(new Date())}</div></div><span class="official-tag">Portail institutionnel</span></div></div>
  <div class="strip"><div class="app-header-inner">
  <button class="app-brand" type="button" onclick="go('home')" aria-label="Retour au tableau de bord"><span class="brand-symbol" aria-hidden="true">${flag}</span><span class="app-brand-copy"><strong>IA Dakar</strong><small>Pilotage &amp; suivi</small></span></button>
  <nav class="app-nav" aria-label="Navigation principale">
- <button type="button" class="nav-link${view=="home"?" on":""}"${view=="home"?' aria-current="page"':""} onclick="go('home')">Accueil</button>
- ${canReadAny()||canCal()?`<button type="button" class="nav-link${view=="pil"?" on":""}"${view=="pil"?' aria-current="page"':""} onclick="go('pil')">Pilotage</button>`:""}
- ${canReadAny()?`<button type="button" class="nav-link${view=="analysis"?" on":""}"${view=="analysis"?' aria-current="page"':""} onclick="go('analysis')">Analyses</button><button type="button" class="nav-link${view=="quality"?" on":""}"${view=="quality"?' aria-current="page"':""} onclick="go('quality')">Qualité</button>`:""}
- ${canReadPeriodic()?`<button type="button" class="nav-link${view=="pieces"?" on":""}"${view=="pieces"?' aria-current="page"':""} onclick="go('pieces')">Pièces périodiques</button>`:""}
+ <button type="button" class="nav-link${view=="home"?" on":""}"${view=="home"?' aria-current="page"':""} onclick="go('home')">Vue d’ensemble</button>
+ ${canReadAny()&&(allData()||own())?`<button type="button" class="nav-link${view=="establishments"?" on":""}"${view=="establishments"?' aria-current="page"':""} onclick="go('establishments')">Établissements</button>`:""}
  ${canDipeReport()?`<button type="button" class="nav-link${view=="dipe-report"?" on":""}"${view=="dipe-report"?' aria-current="page"':""} onclick="go('dipe-report')">Synthèse DIPE</button>`:""}
  ${canImportAny()?`<button type="button" class="nav-link${view=="import"?" on":""}"${view=="import"?' aria-current="page"':""} onclick="go('import')">Importer</button>`:""}
+ ${canReadAny()?`<button type="button" class="nav-link${view=="analysis"?" on":""}"${view=="analysis"?' aria-current="page"':""} onclick="go('analysis')">Rapports &amp; Exports</button>`:""}
+ <details class="tools-menu"><summary class="nav-link${toolsActive?" on":""}"${toolsActive?' aria-current="page"':""}>Outils${icon("chevron-down","tools-chevron")}</summary><div class="tools-menu-popover">
+ ${canReadAny()||canCal()?`<button type="button" class="nav-link${view=="pil"?" on":""}"${view=="pil"?' aria-current="page"':""} onclick="go('pil')">Pilotage</button>`:""}
+ ${canReadAny()?`<button type="button" class="nav-link${view=="quality"?" on":""}"${view=="quality"?' aria-current="page"':""} onclick="go('quality')">Qualité</button>`:""}
+ ${canReadPeriodic()?`<button type="button" class="nav-link${view=="pieces"?" on":""}"${view=="pieces"?' aria-current="page"':""} onclick="go('pieces')">Pièces périodiques</button>`:""}
  ${pt()=="i"?`<button type="button" class="nav-link${view=="users"?" on":""}"${view=="users"?' aria-current="page"':""} onclick="go('users')">Utilisateurs IEF</button>`:""}
  ${ADM()?`<button type="button" class="nav-link${view=="adm"?" on":""}"${view=="adm"?' aria-current="page"':""} onclick="go('adm')">Administration</button>`:""}
+ </div></details>
  </nav>
  <div class="account-area"><span class="account-avatar" aria-hidden="true">${esc((USER.trim()[0]||"U").toUpperCase())}</span><span class="account-copy"><strong>${esc(USER)}</strong><small>${esc(lab(P))}${demo?" · Démonstration":""}</small></span><button class="btn" type="button" onclick="logout()">Déconnexion</button></div>
  </div></div>`;
  updateDakarDate();
 }
-function go(v){view=v;F.com="";menu();render();scrollTo(0,0);if(v=="home"||v=="pieces")loadPeriodicPieces()}
+function go(v){view=v;F.com="";if(v=="home"||v=="establishments")DASHBOARD_QUERY="";menu();render();scrollTo(0,0);if(v=="home"||v=="pieces")loadPeriodicPieces()}
 function sf(k,v){F[k]=v;if(k=="ief")F.com="";if(DIPE_ERR.startsWith("Saisissez")||DIPE_ERR.startsWith("Corrigez"))DIPE_ERR="";render();if(k=="an"&&(view=="home"||view=="pieces"))loadPeriodicPieces()}
 function bar(){
  const r=R[view],u=r?r.u||"Commune":"",L=r?[...new Set((F.ief?[F.ief]:IEF).flatMap(i=>units(view,i)))]:[];
- return `<div class="fb"><div><label>Année scolaire</label><select onchange="sf('an',this.value)">${AN.map(a=>`<option${a==F.an?" selected":""}>${a}</option>`).join("")}</select></div>
- <div><label>IEF</label><select ${own()?"disabled":""} onchange="sf('ief',this.value)"><option value="">Toutes</option>${IEF.map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select></div>
+ return `<div class="fb"><div><label>IEF</label><select ${own()?"disabled":""} onchange="sf('ief',this.value)"><option value="">Toutes</option>${IEF.map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select></div>
  <div><label>Données</label><select onchange="V=this.value=='1';render()"><option value="0">Toutes les fiches</option><option value="1"${V?" selected":""}>Validées uniquement</option></select></div>
  ${r?`<div><label>${u}</label><select onchange="sf('com',this.value)"><option value="">— Tous —</option>${L.map(c=>`<option value="${esc(c)}"${c==F.com?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`:""}</div>`;
 }
-const COL=["var(--pr)","var(--ac)","#3b7dd8","#b3498f"];
+const COL=["var(--pr)","#2563EB","#64748B","#0F766E"];
 function chart(ser){
  const W=620,H=210,p=36,mx=Math.max(1,...ser.flatMap(s=>s.v)),x=k=>p+k*(W-2*p)/(AN.length-1),y=v=>H-p-v/mx*(H-2*p);
  let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Évolution">`;
@@ -532,9 +642,22 @@ const ICONS={
  "table-properties":'<path d="M15 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M21 9H3"/><path d="M21 15H3"/>',
  upload:'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
  "calendar-days":'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
- "settings-2":'<path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>'
+ "settings-2":'<path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+ "arrow-right":'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ "arrow-up-right":'<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+ "arrow-up-down":'<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+ "arrow-up":'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+ "arrow-down":'<path d="m19 12-7 7-7-7"/><path d="M12 5v14"/>',
+ "database":'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+ "circle-check":'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ "circle-alert":'<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+ "file-spreadsheet":'<path d="M15 2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8z"/><path d="M15 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M10 11v8"/><path d="M14 11v8"/>',
+ "printer":'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',
+ "building-2":'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 8h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+ "chevron-down":'<path d="m6 9 6 6 6-6"/>',
+ "check":'<path d="m5 12 4 4L19 6"/>'
 };
-const icon=name=>`<svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS["table-properties"]}</svg>`;
+const icon=(name,className="tile-icon")=>`<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS["table-properties"]}</svg>`;
 const DASHBOARD_IEFS=[
  {name:"Dakar Plateau",ief:"Dakar-Plateau"},
  {name:"Grand Dakar",ief:"Grand Dakar"},
@@ -547,13 +670,13 @@ const DASHBOARD_IEFS=[
  {name:"Rufisque",ief:"Rufisque"},
  {name:"Sangalkam",ief:"Sangalkam"}
 ];
-function dashboardIefSummary(){
+function dashboardIefSummary(iefScope=DASHBOARD_IEFS.map(entry=>entry.ief)){
  const schoolRubrics=Object.keys(R).filter(r=>R[r].u),establishments=Object.values(Eo),records=Object.values(D);
- return DASHBOARD_IEFS.map(({name,ief})=>{
+ return DASHBOARD_IEFS.filter(entry=>iefScope.includes(entry.ief)).map(({name,ief})=>{
   const configured=IEF.includes(ief),expected=configured?establishments.filter(x=>x.ief==ief&&schoolRubrics.includes(x.r)).length:0;
   const receivedRecords=configured?records.filter(x=>x.ief==ief&&x.an==F.an&&schoolRubrics.includes(x.r)):[];
   const received=receivedRecords.length,lastUpdate=receivedRecords.reduce((latest,x)=>Math.max(latest,+x.ts||0),0),rate=expected?Math.min(100,Math.round(received/expected*100)):null;
-  const [status,statusClass]=!configured?["Non configurée","unconfigured"]:!expected?["À configurer","unconfigured"]:rate===0?["En attente","pending"]:rate<100?["En cours","in-progress"]:["Complète","complete"];
+  const [status,statusClass]=!configured?["Non configurée","unconfigured"]:!expected?["Non démarré","pending"]:rate===0?["Non démarré","pending"]:rate<100?["En cours","in-progress"]:["Complet","complete"];
   return{name,ief,configured,expected,received,lastUpdate,rate,status,statusClass};
  });
 }
@@ -561,21 +684,63 @@ function dashboardIefUpdatedAt(timestamp){
  return timestamp?new Intl.DateTimeFormat("fr-SN",{timeZone:"Africa/Dakar",dateStyle:"short",timeStyle:"short"}).format(new Date(timestamp)):"—";
 }
 const normalizeDashboardIefSearch=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function sortedDashboardIefRows(rows){
+ const {key,direction}=DASHBOARD_SORT;
+ return [...rows].sort((a,b)=>{
+  const left=key=="expected"||key=="received"?a.configured?a[key]:-1:key=="rate"?a.rate??-1:key=="lastUpdate"?a.lastUpdate:a[key];
+  const right=key=="expected"||key=="received"?b.configured?b[key]:-1:key=="rate"?b.rate??-1:key=="lastUpdate"?b.lastUpdate:b[key];
+  return(typeof left=="number"&&typeof right=="number"?left-right:String(left).localeCompare(String(right),"fr",{numeric:true,sensitivity:"base"}))*direction;
+ });
+}
+function sortDashboardIefs(key){
+ DASHBOARD_SORT=DASHBOARD_SORT.key==key?{key,direction:-DASHBOARD_SORT.direction}:{key,direction:1};render();
+}
+function dashboardIefSortHeader(key,label){
+ const active=DASHBOARD_SORT.key==key,state=active?DASHBOARD_SORT.direction==1?"ascending":"descending":"none",sortIcon=active?DASHBOARD_SORT.direction==1?"arrow-up":"arrow-down":"arrow-up-down";
+ return`<th aria-sort="${state}"><button class="sort-button" type="button" onclick="sortDashboardIefs('${key}')">${label}${icon(sortIcon,"sort-icon")}</button></th>`;
+}
+function dashboardIefTableMarkup(rows){
+ const sorted=sortedDashboardIefRows(rows);
+ return`<table class="dashboard-ief-table"><thead><tr>${dashboardIefSortHeader("name","Nom de l’IEF")}${dashboardIefSortHeader("expected","Établissements attendus")}${dashboardIefSortHeader("received","Fiches reçues")}${dashboardIefSortHeader("rate","Taux de complétude")}${dashboardIefSortHeader("lastUpdate","Dernière mise à jour")}<th>Action</th></tr></thead><tbody>${sorted.map(row=>`<tr class="dashboard-ief-row" data-search="${esc(normalizeDashboardIefSearch(row.name+" "+row.ief))}"><td>${esc(row.name)}</td><td>${row.configured?n(row.expected):"—"}</td><td>${row.configured?n(row.received):"—"}</td><td><span class="ief-status ${row.statusClass}">${row.rate===null?row.status:`${row.rate}% · ${row.status}`}</span></td><td>${row.lastUpdate?esc(dashboardIefUpdatedAt(row.lastUpdate)):"—"}</td><td><button class="btn s ief-consult" type="button" onclick="${allData()?`consultIef('${esc(row.ief)}')`:"go('pil')"}"${row.configured?"":' disabled title="Cette IEF n’est pas encore configurée dans la plateforme."'}>Consulter</button></td></tr>`).join("")}<tr id="dashboard-ief-empty" class="dashboard-ief-empty" hidden><td colspan="6">Aucune IEF ne correspond à cette recherche.</td></tr></tbody></table>`;
+}
+function dashboardIefTableSection(rows,title="Suivi de la collecte par IEF",description=`Établissements enregistrés et fiches reçues pour ${F.an}.`){
+ return`<section class="card dashboard-ief-card" aria-labelledby="dashboard-ief-title"><div class="dashboard-ief-heading"><div><h2 id="dashboard-ief-title">${esc(title)}</h2><p class="sm">${esc(description)}</p></div><div class="dashboard-ief-filter"><label for="dashboard-ief-search">Filtrer les IEF</label><input id="dashboard-ief-search" type="search" value="${esc(DASHBOARD_QUERY)}" placeholder="Nom de l’IEF" oninput="filterDashboardIefs(this.value)"></div></div><div class="data-table-wrap">${DATA_LOADING?tableSkeleton(6,Math.max(1,rows.length),"dashboard-ief-table"):dashboardIefTableMarkup(rows)}</div></section>`;
+}
 function downloadExcelFile(name,rows){
- const xml=`<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Suivi IEF"><Table>${rows.map(row=>`<Row>${row.map(value=>{const type=typeof value=="number"&&Number.isFinite(value)?"Number":"String";return`<Cell><Data ss:Type="${type}">${esc(value??"")}</Data></Cell>`}).join("")}</Row>`).join("")}</Table></Worksheet></Workbook>`;
- const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([xml],{type:"application/vnd.ms-excel;charset=utf-8"}));link.download=name;link.click();
- setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ const xmlEscape=value=>String(value??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+ const columnName=index=>{let number=index+1,result="";while(number){const remainder=(number-1)%26;result=String.fromCharCode(65+remainder)+result;number=Math.floor((number-1)/26)}return result};
+ const sheetRows=rows.map((row,rowIndex)=>`<row r="${rowIndex+1}">${row.map((value,column)=>{const reference=`${columnName(column)}${rowIndex+1}`;return typeof value=="number"&&Number.isFinite(value)?`<c r="${reference}"><v>${value}</v></c>`:`<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`}).join("")}</row>`).join("");
+ const files=[
+  ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+  ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Suivi IEF" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+  ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+  ["xl/worksheets/sheet1.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRows}</sheetData></worksheet>`]
+ ];
+ const encoder=new TextEncoder(),crcTable=Uint32Array.from({length:256},(_,index)=>{let value=index;for(let bit=0;bit<8;bit++)value=value&1?0xedb88320^(value>>>1):value>>>1;return value>>>0});
+ const crc32=bytes=>{let value=0xffffffff;for(const byte of bytes)value=crcTable[(value^byte)&255]^(value>>>8);return(value^0xffffffff)>>>0};
+ const localParts=[],centralParts=[];let offset=0,centralSize=0;
+ files.forEach(([fileName,content])=>{
+  const filename=encoder.encode(fileName),data=encoder.encode(content),checksum=crc32(data),local=new Uint8Array(30+filename.length),localView=new DataView(local.buffer);
+  localView.setUint32(0,0x04034b50,true);localView.setUint16(4,20,true);localView.setUint16(6,0x0800,true);localView.setUint16(8,0,true);localView.setUint16(12,0x21,true);localView.setUint32(14,checksum,true);localView.setUint32(18,data.length,true);localView.setUint32(22,data.length,true);localView.setUint16(26,filename.length,true);localView.setUint16(28,0,true);local.set(filename,30);
+  const central=new Uint8Array(46+filename.length),centralView=new DataView(central.buffer);
+  centralView.setUint32(0,0x02014b50,true);centralView.setUint16(4,20,true);centralView.setUint16(6,20,true);centralView.setUint16(8,0x0800,true);centralView.setUint16(10,0,true);centralView.setUint16(14,0x21,true);centralView.setUint32(16,checksum,true);centralView.setUint32(20,data.length,true);centralView.setUint32(24,data.length,true);centralView.setUint16(28,filename.length,true);centralView.setUint16(30,0,true);centralView.setUint16(32,0,true);centralView.setUint16(34,0,true);centralView.setUint16(36,0,true);centralView.setUint32(38,0,true);centralView.setUint32(42,offset,true);central.set(filename,46);
+  localParts.push(local,data);centralParts.push(central);offset+=local.length+data.length;centralSize+=central.length;
+ });
+ const end=new Uint8Array(22),endView=new DataView(end.buffer);endView.setUint32(0,0x06054b50,true);endView.setUint16(8,files.length,true);endView.setUint16(10,files.length,true);endView.setUint32(12,centralSize,true);endView.setUint32(16,offset,true);
+ const blob=new Blob([...localParts,...centralParts,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
 function exportDashboardIefSummary(){
  const rows=[["Année scolaire","Nom de l’IEF","Établissements attendus","Fiches reçues","Taux de complétude","Statut","Dernière mise à jour"]];
- dashboardIefSummary().forEach(row=>rows.push([F.an,row.name,row.configured?row.expected:"",row.configured?row.received:"",row.rate??"",row.status,row.lastUpdate?dashboardIefUpdatedAt(row.lastUpdate):"—"]));
- downloadExcelFile(`suivi-ief-${F.an}.xls`,rows);
+ sortedDashboardIefRows(dashboardIefSummary(allData()?undefined:own()?[ownIef()]:[])).filter(row=>normalizeDashboardIefSearch(row.name+" "+row.ief).includes(normalizeDashboardIefSearch(DASHBOARD_QUERY))).forEach(row=>rows.push([F.an,row.name,row.configured?row.expected:"",row.configured?row.received:"",row.rate??"",row.status,row.lastUpdate?dashboardIefUpdatedAt(row.lastUpdate):"—"]));
+ downloadExcelFile(`suivi-ief-${F.an}.xlsx`,rows);
 }
 function filterDashboardIefs(query){
- const term=normalizeDashboardIefSearch(query);let visible=0;
+ DASHBOARD_QUERY=query;const term=normalizeDashboardIefSearch(query);let visible=0;
  document.querySelectorAll(".dashboard-ief-row").forEach(row=>{const match=row.dataset.search.includes(term);row.hidden=!match;if(match)visible++});
  const empty=$("#dashboard-ief-empty");if(empty)empty.hidden=visible>0;
 }
+function printOfficialReport(){window.print()}
 function consultIef(ief){
  if(!allData()||!IEF.includes(ief))return;
  F.ief=ief;go("pil");
@@ -591,11 +756,29 @@ function tileGridSkeleton(count){
 function metricCardSkeletons(labels){return labels.map(label=>`<div class="card" aria-hidden="true"><h3>${label}</h3><span class="skeleton-block metric-skeleton"></span><span class="skeleton-block detail-skeleton"></span></div>`).join("")}
 function metricGridSkeleton(labels){return`<div class="grid" role="status" aria-label="Chargement des indicateurs" aria-busy="true">${metricCardSkeletons(labels)}</div>`}
 function flt(q){document.querySelectorAll(".tile").forEach(t=>t.style.display=(t.dataset.q||"").includes(q.toLowerCase())?"":"none")}
+function dashboardVariation(current,previous){
+ if(!Number.isFinite(current)||!Number.isFinite(previous))return"Comparaison N-1 indisponible";
+ if(previous===0)return current===0?"Stable par rapport à N-1":"Aucune base N-1";
+ const percent=(current-previous)/Math.abs(previous)*100;
+ return`${percent>0?"+":""}${fx(percent,1)}% par rapport à N-1`;
+}
 function home(a){
  const ks=profileRubrics().filter(canOpen),S=r=>sm(r,sel(r,F.an));
  const tot=ks.reduce((s,r)=>s+S(r).eff,0);
  const done=ks.reduce((s,r)=>s+scope(r).filter(([i,m])=>D[key(r,F.an,i,m)]).length,0),exp=ks.reduce((s,r)=>s+scope(r).length,0)||1;
  const g=ks.reduce((s,r)=>s+S(r).g,0),f=ks.reduce((s,r)=>s+S(r).f,0),completion=done/exp*100;
+ const priorYear=prev(),priorTotal=priorYear?ks.reduce((sum,r)=>sum+sm(r,sel(r,priorYear)).eff,0):NaN;
+ const priorDone=priorYear?ks.reduce((sum,r)=>sum+scope(r).filter(([i,m])=>D[key(r,priorYear,i,m)]).length,0):NaN;
+ const priorBoys=priorYear?ks.reduce((sum,r)=>sum+sm(r,sel(r,priorYear)).g,0):NaN,priorGirls=priorYear?ks.reduce((sum,r)=>sum+sm(r,sel(r,priorYear)).f,0):NaN;
+ const caption=(title,description,pending,progress)=>{
+  if(pending)return description;
+  if(progress!==undefined)return priorYear?`N-1 : ${fx(priorDone/exp*100,0)}% de complétude`:"Fiches reçues";
+  if(title=="Pilotage"&&priorYear)return dashboardVariation(tot,priorTotal);
+  if(title=="Parité F/G"&&priorYear)return dashboardVariation(f/g,priorGirls/priorBoys);
+  const rubric=Object.keys(R).find(key=>R[key].t==title),metric=rubric&&R[rubric].i[0];
+  if(metric&&priorYear)return`N-1 ${fx(metric[1](sm(rubric,sel(rubric,priorYear))),metric[2]||1)} · ${dashboardVariation(metric[1](S(rubric)),metric[1](sm(rubric,sel(rubric,priorYear))))}`;
+  return description;
+ };
  const rubricIcons={dipe:"baby",elem:"graduation-cap",cf:"book-open",sec:"book-open-text",daara:"book-open-check"};
  const iefRows=allData()?dashboardIefSummary():[];
  const T=[["Pilotage","Effectif total",n(tot),"pil","chart-no-axes-column-increasing",tot===0],
@@ -611,16 +794,19 @@ function home(a){
  ...(ADM()?[["Administration","Comptes et profils","Gérer","adm","settings-2"]]:[])];
  if(!canConsult())T.splice(0,T.length,...ks.map(r=>[R[r].t,"Collecte autorisée","Ouvrir",r,rubricIcons[r]||"table-properties"]),...T.filter(x=>x[0]=="Calendrier"||x[3]=="dipe-report"||x[3]=="import"||x[3]=="adm"||x[3]=="pieces"));
  const cs=F.ief?GEO[F.ief]:[...new Set(IEF.flatMap(i=>GEO[i]))];
- a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Vue d’ensemble · suivi académique</p><h1>Tableau de bord</h1><p class="sub">Collecte, indicateurs et suivi des établissements de l’Académie.</p></div><div class="dashboard-tools"><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>Année scolaire <strong>${esc(F.an)}</strong></div>${allData()?`<button class="btn s" type="button" onclick="exportDashboardIefSummary()">Exporter Excel</button><button class="btn" type="button" onclick="go('import')">Importer des données</button>`:""}</div></div>
+ a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Vue d’ensemble · suivi académique</p><h1>Tableau de bord</h1><p class="sub">Collecte, indicateurs et suivi des établissements de l’Académie.</p></div><div class="dashboard-tools">${canReadAny()?`<button class="btn s" type="button" onclick="exportDashboardIefSummary()">${icon("file-spreadsheet","btn-icon")}<span>Exporter Excel .xlsx</span></button><button class="btn" type="button" onclick="printOfficialReport()">${icon("printer","btn-icon")}<span>Générer PDF officiel</span></button>`:""}${canImportAny()?`<button class="btn" type="button" onclick="go('import')">${icon("upload","btn-icon")}<span>Importer</span></button>`:""}</div></div>
  ${DATA_LOAD_ERROR?`<p class="sync-error" role="alert">${esc(DATA_LOAD_ERROR)}</p>`:""}
  ${!DATA_LOADING&&!DATA_LOAD_ERROR&&allData()&&F.an==CUR&&completion===0?'<div class="campaign-alert" role="status"><strong>Campagne 2026-2027 ouverte</strong><span>En attente des remontées des IEF.</span></div>':""}
- <div class="bw"><div class="tabs">${AN.map(x=>`<span class="tab${x==F.an?" on":""}" onclick="sf('an','${x}')">${x}</span>`).join("")}</div>
- <div class="tb"><select ${own()?"disabled":""} onchange="sf('ief',this.value)"><option value="">Toutes les IEF</option>${IEF.map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select>
+ <div class="bw"><div class="tb"><select ${own()?"disabled":""} onchange="sf('ief',this.value)"><option value="">Toutes les IEF</option>${IEF.map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select>
  <select onchange="V=this.value=='1';render()"><option value="0">Toutes les fiches</option><option value="1"${V?" selected":""}>Validées uniquement</option></select>
  <input placeholder="Rechercher une rubrique…" oninput="flt(this.value)"></div>
- ${DATA_LOADING?tileGridSkeleton(T.length):`<div class="tg">${T.map(([t,s,v,gv,ico,pending,progress])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" onclick="go('${gv}')"><div class="th">${icon(ico)}</div><div class="tv${pending?" pending":""}">${pending?"En attente de collecte":v}</div><div class="tt">${t}</div><div class="ts">${s}</div>${progress===undefined?"":`<div class="tile-progress" role="progressbar" aria-label="Complétude des fiches reçues" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div>`}</div>`).join("")}</div>`}</div>
- ${allData()?`<section class="card dashboard-ief-card" aria-labelledby="dashboard-ief-title"><div class="dashboard-ief-heading"><div><h2 id="dashboard-ief-title">Suivi de la collecte par IEF</h2><p class="sm">Établissements enregistrés et fiches reçues pour ${esc(F.an)}.</p></div><div class="dashboard-ief-filter"><label for="dashboard-ief-search">Filtrer les IEF</label><input id="dashboard-ief-search" type="search" placeholder="Nom de l’IEF" oninput="filterDashboardIefs(this.value)"></div></div><div class="tw">${DATA_LOADING?tableSkeleton(6,DASHBOARD_IEFS.length,"dashboard-ief-table"):`<table class="dashboard-ief-table"><thead><tr><th>Nom de l’IEF</th><th>Établissements attendus</th><th>Fiches reçues</th><th>Taux de complétude</th><th>Dernière mise à jour</th><th>Action</th></tr></thead><tbody>${iefRows.map(row=>`<tr class="dashboard-ief-row" data-search="${esc(normalizeDashboardIefSearch(row.name+" "+row.ief))}"><td>${esc(row.name)}</td><td>${row.configured?n(row.expected):"—"}</td><td>${row.configured?n(row.received):"—"}</td><td><span class="ief-status ${row.statusClass}">${row.rate===null?row.status:`${row.rate}% · ${row.status}`}</span></td><td>${row.lastUpdate?esc(dashboardIefUpdatedAt(row.lastUpdate)):"—"}</td><td><button class="btn s ief-consult" type="button" onclick="consultIef('${esc(row.ief)}')"${row.configured?"":' disabled title="Cette IEF n’est pas encore configurée dans la plateforme."'}>Consulter</button></td></tr>`).join("")}<tr id="dashboard-ief-empty" class="dashboard-ief-empty" hidden><td colspan="6">Aucune IEF ne correspond à cette recherche.</td></tr></tbody></table>`}</div></section>`:""}
+ ${DATA_LOADING?tileGridSkeleton(T.length):`<div class="tg">${T.map(([t,s,v,gv,ico,pending,progress])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" onclick="go('${gv}')"><div class="th">${icon(ico)}</div><div class="tv${pending?" pending":""}">${pending?"En attente de remontée IEF":v}</div><div class="tt">${t}</div><div class="ts">${caption(t,s,pending,progress)}</div>${progress===undefined?"":`<div class="tile-progress" role="progressbar" aria-label="Complétude des fiches reçues" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div>`}</div>`).join("")}</div>`}</div>
+ ${allData()?dashboardIefTableSection(iefRows):""}
  <div class="row" style="margin-top:16px"><button class="btn s" onclick="demoOn()" ${DATA_LOADING?"disabled":""}>${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
+}
+function establishments(a){
+ const iefScope=allData()?undefined:own()?[ownIef()]:[],rows=dashboardIefSummary(iefScope);
+ a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Référentiel territorial · collecte</p><h1>Établissements et suivi IEF</h1><p class="sub">${allData()?"Vue académique des remontées et établissements attendus.":"Vue limitée à votre IEF et à ses remontées."}</p></div><div class="page-actions"><button class="btn s" type="button" onclick="exportDashboardIefSummary()">${icon("file-spreadsheet","btn-icon")}<span>Exporter Excel .xlsx</span></button><button class="btn" type="button" onclick="printOfficialReport()">${icon("printer","btn-icon")}<span>Générer PDF officiel</span></button></div></div>${DATA_LOAD_ERROR?`<p class="sync-error" role="alert">${esc(DATA_LOAD_ERROR)}</p>`:""}${dashboardIefTableSection(rows,"Suivi des établissements par IEF",`Année scolaire ${F.an} · effectifs attendus, fiches reçues et complétude.`)}`;
 }
 const periodicStatusKey=(typeId,ief,piece)=>`${typeId}:${ief}:${piece}`;
 const periodicStateLabels={traite:"Traité",en_cours:"En cours",non:"Non traité"};
@@ -637,13 +823,13 @@ async function loadPeriodicPieces(){
  if(!ME||!canReadPeriodic())return;
  const period=`${F.an}-${PERIODIC_MONTH}`,requestId=++PERIODIC_LOAD_ID;
  if(PERIODIC_PERIOD!==period){PERIODIC_PERIOD=period;PERIODIC_TYPES=[];PERIODIC_STATUS={}}
- PERIODIC_LOADING=true;PERIODIC_ERROR="";if(view=="pieces")render();
+ PERIODIC_LOADING=true;PERIODIC_ERROR="";updateInstitutionFooter();if(view=="pieces")render();
  try{
   const data=await api("GET",`periodic-pieces?an=${encodeURIComponent(F.an)}&month=${PERIODIC_MONTH}`);
   if(requestId!==PERIODIC_LOAD_ID)return;
   PERIODIC_TYPES=data.types;PERIODIC_STATUS=Object.fromEntries(data.statuses.map(x=>[periodicStatusKey(x.type_id,x.ief,x.piece),x.etat]));
  }catch(error){if(requestId!==PERIODIC_LOAD_ID)return;PERIODIC_ERROR="Impossible de charger les pièces périodiques : "+error.message}
- PERIODIC_LOADING=false;if(view=="pieces"||view=="home")render();
+ PERIODIC_LOADING=false;updateInstitutionFooter();if(view=="pieces"||view=="home")render();
 }
 async function savePeriodicStatus(select){
  const typeId=Number(select.dataset.typeId),ief=select.dataset.ief,piece=Number(select.dataset.piece),etat=select.value;
@@ -778,14 +964,20 @@ function dipeReport(a){
  };
  a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Outil de synthèse et d’analyse · réservé au DIPE</p><h1>Synthèse DIPE</h1><p class="sub">Données par IEF et année scolaire. Les effectifs des fiches DIPE existantes sont calculés automatiquement.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>${esc(F.an)}${F.ief?" · "+esc(F.ief):" · Académie"}</div></div>
  ${bar()}
- <div class="row" id="dipe-report-actions">${canEdit?`<button class="btn" type="button" onclick="saveDipeReport()" ${!DIPE_LOADED||DIPE_SAVING?"disabled":""}>${DIPE_SAVING?"Enregistrement…":"Enregistrer les modifications"}</button>`:""}<button class="btn s" type="button" onclick="exportDipeReport()" ${!DIPE_LOADED?"disabled":""}>Exporter CSV</button><button class="btn s" type="button" onclick="window.print()">Imprimer / PDF</button></div>
+ <div class="row" id="dipe-report-actions">${canEdit?`<button class="btn" type="button" onclick="saveDipeReport()" ${!DIPE_LOADED||DIPE_SAVING?"disabled":""}>${DIPE_SAVING?"Enregistrement…":"Enregistrer les modifications"}</button>`:""}<button class="btn s" type="button" onclick="exportDipeReport()" ${!DIPE_LOADED?"disabled":""}>Exporter CSV</button><button class="btn s" type="button" onclick="printOfficialReport()">Générer PDF officiel</button></div>
  ${dipeLoading?'<p class="sr-only" role="status">Chargement des synthèses DIPE…</p>':`<p id="dipe-report-status" class="${DIPE_ERR?"no":"sm"}" role="status">${esc(DIPE_ERR||DIPE_MSG||(DIPE_LOADED?(canEdit?"Les champs modifiables sont enregistrés séparément pour chaque IEF et année scolaire.":"Consultation en lecture seule."):""))}</p>`}
  <div class="dipe-report-form" aria-busy="${dipeLoading}">${!DIPE_LOADED&&!dipeLoading?"":DIPE_REPORT_SECTIONS.map((section,index)=>`<details class="card dipe-section"${index===0?" open":""}><summary>${esc(section.title.replace("{year}",F.an.slice(0,4)))}</summary><div class="dipe-section-body">${section.tables.map(makeTable).join("")}</div></details>`).join("")}</div>`;
 }
+function updateInstitutionFooter(){
+ const status=!ME?["offline","Connexion requise","database"]:demo?["loading","Données de démonstration","database"]:DATA_LOAD_ERROR?["error","Échec de synchronisation","circle-alert"]:DATA_LOADING||PERIODIC_LOADING?["loading","Synchronisation en cours","database"]:PERIODIC_ERROR?["loading","Synchronisation partielle","circle-alert"]:["online","Base de données synchronisée","circle-check"];
+ const content=`<span class="institution-footer-copy">© ${new Date().getFullYear()} Inspection d’Académie de Dakar — Ministère de l’Éducation nationale. Tous droits réservés.</span><span class="institution-footer-meta"><span class="institution-footer-version">SIGE-IA v2.4</span><span class="system-status ${status[0]}">${icon(status[2],"footer-status-icon")}${status[1]}</span></span>`;
+ ["login-footer","app-footer"].forEach(id=>{const footer=$("#"+id);if(footer)footer.innerHTML=content});
+}
 function render(){
+ updateInstitutionFooter();
  const a=$("#app");
- if((view=="analysis"||view=="quality")&&!canReadAny()||view=="pieces"&&!canReadPeriodic()||view=="pil"&&!canReadAny()&&!canCal()||view=="import"&&!canImportAny()||view=="dipe-report"&&!canDipeReport()||Object.hasOwn(R,view)&&!canOpen(view)){a.innerHTML='<div class="card"><p class="no">Votre profil ne permet pas d’accéder à cette rubrique.</p></div>';return}
- if(view=="home")return home(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="users")return teamUsers(a);if(view=="quality")return quality(a);if(view=="pieces")return periodicPieces(a);if(view=="analysis")return analysis(a);if(view=="dipe-report")return dipeReport(a);if(view=="import")return importView(a);return rub(a,view)
+ if((view=="analysis"||view=="quality")&&!canReadAny()||view=="establishments"&&(!canReadAny()||!allData()&&!own())||view=="pieces"&&!canReadPeriodic()||view=="pil"&&!canReadAny()&&!canCal()||view=="import"&&!canImportAny()||view=="dipe-report"&&!canDipeReport()||Object.hasOwn(R,view)&&!canOpen(view)){a.innerHTML='<div class="card"><p class="no">Votre profil ne permet pas d’accéder à cette rubrique.</p></div>';return}
+ if(view=="home")return home(a);if(view=="establishments")return establishments(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="users")return teamUsers(a);if(view=="quality")return quality(a);if(view=="pieces")return periodicPieces(a);if(view=="analysis")return analysis(a);if(view=="dipe-report")return dipeReport(a);if(view=="import")return importView(a);return rub(a,view)
 }
 function delta(v,p,inv){if(!isFinite(v)||!isFinite(p)||!p)return"";const d=v-p,g=d>0!=!!inv;return` <span class="${d==0?"":g?"up":"dn"}">${d>0?"▲":d<0?"▼":"="} ${fx(Math.abs(d))}</span>`}
 function dataQualityIssues(r,x){
@@ -869,7 +1061,7 @@ function analysis(a){
  const series=selectedIEF.map(ief=>({n:ief,v:AN.map(year=>sm(r,analysisRecords(r,year,ief)).eff)}));
  const total=rows.reduce((sum,x)=>sum+(analysisRecords(r,F.an,x.ief).length?sm(r,analysisRecords(r,F.an,x.ief)).eff:0),0);
  const received=rows.reduce((sum,x)=>sum+x.submitted,0),expected=rows.reduce((sum,x)=>sum+x.expected,0),pct=expected?Math.round(received/expected*100):0;
- a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Analyse · comparaison territoriale</p><h1>Analyses comparatives</h1><p class="sub">Comparez les effectifs et les indicateurs par IEF et par année scolaire.</p></div></div>${bar()}
+ a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Analyse · comparaison territoriale</p><h1>Rapports &amp; exports</h1><p class="sub">Comparez les effectifs et les indicateurs par IEF et par année scolaire.</p></div><div class="page-actions"><button class="btn" type="button" onclick="printOfficialReport()">${icon("printer","btn-icon")}<span>Générer PDF officiel</span></button></div></div>${bar()}
  <div class="card analysis-controls"><div><label for="analysis-rubrique">Rubrique</label><select id="analysis-rubrique" onchange="ANALYSIS_R=this.value;ANALYSIS_METRIC='eff';render()">${rubriques.map(k=>`<option value="${k}"${k==r?" selected":""}>${esc(R[k].t)}</option>`).join("")}</select></div><div><label for="analysis-indicator">Indicateur à comparer</label><select id="analysis-indicator" onchange="ANALYSIS_METRIC=this.value;render()">${metrics.map(x=>`<option value="${x.id}"${x.id==metric.id?" selected":""}>${esc(x.label)}</option>`).join("")}</select></div></div>
  <div class="grid"><div class="card"><h3>Effectif consolidé</h3><div class="big">${n(total)}</div><div class="sm">${esc(R[r].t)} · ${esc(F.an)}</div></div><div class="card"><h3>Complétude de la collecte</h3><div class="big">${pct}%</div><div class="sm">${received} fiche(s) reçue(s) sur ${expected}</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>
  <div class="card"><h2>Évolution de l’effectif par IEF</h2>${chart(series)}</div>
@@ -1153,14 +1345,14 @@ async function sync(){
   j.etab.forEach(x=>{ch=1;if(x.deleted)delete Eo[x.id];else Eo[x.id]=x});
   j.cal.forEach(x=>{ch=1;CAL[x.id]=x});
   (j.dipeSyntheses||[]).forEach(x=>{ch=1;DIPE_SYN[x.id]=x});
-  DATA_LOADING=false;DATA_LOAD_ERROR="";
+  DATA_LOADING=false;DATA_LOAD_ERROR="";updateInstitutionFooter();
   if(!DIPE_LOADED)DIPE_ERR="";
   DIPE_LOADED=true;
   if((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))loadUsers();
   if((ch||wasLoading||hadError)&&!document.activeElement?.closest("form"))render()}catch(e){
-  DATA_LOADING=false;DATA_LOAD_ERROR="Impossible de charger les données. Une nouvelle tentative sera effectuée automatiquement.";
+  DATA_LOADING=false;DATA_LOAD_ERROR="Impossible de charger les données. Une nouvelle tentative sera effectuée automatiquement.";updateInstitutionFooter();
   if(!DIPE_LOADED)DIPE_ERR="Impossible de charger les données de synthèse : "+e.message;
-  if(ME&&["home","pil","dipe-report"].includes(view)&&!document.activeElement?.closest("form"))render();
+  if(ME&&["home","establishments","pil","dipe-report"].includes(view)&&!document.activeElement?.closest("form"))render();
  }
 }
 async function loadUsers(){
@@ -1170,7 +1362,7 @@ async function loadUsers(){
  if(((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))&&!document.activeElement?.closest("form"))render();
 }
 function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};PERIODIC_IEF=allData()?(F.ief||IEF[0]):own()?ownIef():"";PERIODIC_TYPES=[];PERIODIC_STATUS={};PERIODIC_PERIOD="";PERIODIC_LOADING=false;PERIODIC_ERROR="";PERIODIC_TYPE_MSG="";PERIODIC_BUSY.clear();PERIODIC_LOAD_ID++;view="home";demo=false;DATA_LOADING=true;DATA_LOAD_ERROR="";D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;DIPE_MSG="";DIPE_ERR="";QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();loadPeriodicPieces();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
-function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";DATA_LOADING=false;DATA_LOAD_ERROR="";PERIODIC_TYPES=[];PERIODIC_STATUS={};PERIODIC_PERIOD="";PERIODIC_LOADING=false;PERIODIC_ERROR="";PERIODIC_TYPE_MSG="";PERIODIC_BUSY.clear();PERIODIC_LOAD_ID++;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
+function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";DATA_LOADING=false;DATA_LOAD_ERROR="";PERIODIC_TYPES=[];PERIODIC_STATUS={};PERIODIC_PERIOD="";PERIODIC_LOADING=false;PERIODIC_ERROR="";PERIODIC_TYPE_MSG="";PERIODIC_BUSY.clear();PERIODIC_LOAD_ID++;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in;updateInstitutionFooter()}
 async function logout(){try{await api("POST","logout")}catch(e){}showLogin()}
 $("#lf").onsubmit=async e=>{e.preventDefault();$("#lmsg").textContent="";try{start(await api("POST","login",{email:$("#le").value.trim(),password:$("#lp").value}));$("#lp").value=""}catch(err){$("#lmsg").textContent=err.message}};
 api("GET","me").then(start).catch(showLogin);
