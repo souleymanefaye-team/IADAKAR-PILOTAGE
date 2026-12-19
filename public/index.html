@@ -135,6 +135,23 @@ main#app{width:min(1320px,100%);max-width:1320px;min-height:calc(100vh - 128px);
 .page-heading .sub{margin:8px 0 0;color:var(--mu)}
 .heading-meta{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--mu);font-size:12px;white-space:nowrap}
 .heading-meta strong{color:var(--tx)}.heading-dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dashboard-tools{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.dashboard-tools .btn{white-space:nowrap}
+.campaign-alert{display:flex;align-items:center;gap:10px;margin:-8px 0 20px;padding:13px 16px;border:1px solid color-mix(in srgb,var(--pr) 22%,var(--bd));border-left:4px solid var(--pr);border-radius:11px;background:color-mix(in srgb,var(--pr) 5%,var(--sf));color:var(--tx);font-size:13px}
+.campaign-alert strong{color:var(--pr)}
+.dashboard-ief-card{margin-top:20px}
+.dashboard-ief-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.dashboard-ief-heading h2{margin:0}.dashboard-ief-heading p{margin:4px 0 0}
+.dashboard-ief-filter{width:min(280px,100%);flex:none}
+.dashboard-ief-table{min-width:860px}
+.ief-status{display:inline-flex;align-items:center;padding:4px 9px;border:1px solid transparent;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.ief-status.complete{border-color:#bbf7d0;background:#f0fdf4;color:#166534}
+.ief-status.in-progress{border-color:#fde68a;background:#fffbeb;color:#92400e}
+.ief-status.pending{border-color:#fed7aa;background:#fff7ed;color:#9a3412}
+.ief-status.unconfigured{border-color:var(--bd);background:var(--bg);color:var(--mu)}
+.ief-consult{min-height:34px;padding:6px 11px;font-size:12px}
+.dashboard-ief-table tr[hidden]{display:none}
+.dashboard-ief-empty td{text-align:center;color:var(--mu)}
 .card,.bw,.fb{border:1px solid var(--bd);border-radius:15px;background:var(--sf);box-shadow:0 5px 18px rgba(15,23,42,.035)}
 .bw{border-width:1px;border-color:var(--bd)}
 .card{padding:20px;margin-bottom:18px}.card h2{font-size:16px;letter-spacing:-.01em}
@@ -207,6 +224,11 @@ a.l{font-size:12px;font-weight:650;text-decoration:none}a.l:hover{text-decoratio
 main#app{padding:25px 16px 40px}
 .page-heading{align-items:flex-start;flex-direction:column;gap:12px}
 .heading-meta{white-space:normal}
+.dashboard-tools{justify-content:flex-start;width:100%}
+.dashboard-tools .heading-meta{justify-content:center;width:100%}
+.dashboard-tools .btn{flex:1}
+.dashboard-ief-heading{align-items:stretch;flex-direction:column}
+.dashboard-ief-filter{width:100%}
 .bw{padding:14px}
 .tabs{margin:-14px -14px 16px;padding:10px 14px}
 .tb{grid-template-columns:1fr}
@@ -492,6 +514,51 @@ const ICONS={
  "settings-2":'<path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>'
 };
 const icon=name=>`<svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS["table-properties"]}</svg>`;
+const DASHBOARD_IEFS=[
+ {name:"Dakar Plateau",ief:"Dakar-Plateau"},
+ {name:"Grand Dakar",ief:"Grand Dakar"},
+ {name:"Almadies",ief:"Almadies"},
+ {name:"Parcelles Assainies",ief:"Parcelles Assainies"},
+ {name:"Guédiawaye",ief:"Guédiawaye"},
+ {name:"Pikine",ief:"Pikine"},
+ {name:"Thiaroye",ief:"Thiaroye"},
+ {name:"Keur Massar",ief:"Keur Massar"},
+ {name:"Rufisque",ief:"Rufisque"},
+ {name:"Sangalkam",ief:"Sangalkam"}
+];
+function dashboardIefSummary(){
+ const schoolRubrics=Object.keys(R).filter(r=>R[r].u),establishments=Object.values(Eo),records=Object.values(D);
+ return DASHBOARD_IEFS.map(({name,ief})=>{
+  const configured=IEF.includes(ief),expected=configured?establishments.filter(x=>x.ief==ief&&schoolRubrics.includes(x.r)).length:0;
+  const receivedRecords=configured?records.filter(x=>x.ief==ief&&x.an==F.an&&schoolRubrics.includes(x.r)):[];
+  const received=receivedRecords.length,lastUpdate=receivedRecords.reduce((latest,x)=>Math.max(latest,+x.ts||0),0),rate=expected?Math.min(100,Math.round(received/expected*100)):null;
+  const [status,statusClass]=!configured?["Non configurée","unconfigured"]:!expected?["À configurer","unconfigured"]:rate===0?["En attente","pending"]:rate<100?["En cours","in-progress"]:["Complète","complete"];
+  return{name,ief,configured,expected,received,lastUpdate,rate,status,statusClass};
+ });
+}
+function dashboardIefUpdatedAt(timestamp){
+ return timestamp?new Intl.DateTimeFormat("fr-SN",{timeZone:"Africa/Dakar",dateStyle:"short",timeStyle:"short"}).format(new Date(timestamp)):"—";
+}
+const normalizeDashboardIefSearch=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function downloadExcelFile(name,rows){
+ const xml=`<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Suivi IEF"><Table>${rows.map(row=>`<Row>${row.map(value=>{const type=typeof value=="number"&&Number.isFinite(value)?"Number":"String";return`<Cell><Data ss:Type="${type}">${esc(value??"")}</Data></Cell>`}).join("")}</Row>`).join("")}</Table></Worksheet></Workbook>`;
+ const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([xml],{type:"application/vnd.ms-excel;charset=utf-8"}));link.download=name;link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+function exportDashboardIefSummary(){
+ const rows=[["Année scolaire","Nom de l’IEF","Établissements attendus","Fiches reçues","Taux de complétude","Statut","Dernière mise à jour"]];
+ dashboardIefSummary().forEach(row=>rows.push([F.an,row.name,row.configured?row.expected:"",row.configured?row.received:"",row.rate??"",row.status,row.lastUpdate?dashboardIefUpdatedAt(row.lastUpdate):"—"]));
+ downloadExcelFile(`suivi-ief-${F.an}.xls`,rows);
+}
+function filterDashboardIefs(query){
+ const term=normalizeDashboardIefSearch(query);let visible=0;
+ document.querySelectorAll(".dashboard-ief-row").forEach(row=>{const match=row.dataset.search.includes(term);row.hidden=!match;if(match)visible++});
+ const empty=$("#dashboard-ief-empty");if(empty)empty.hidden=visible>0;
+}
+function consultIef(ief){
+ if(!allData()||!IEF.includes(ief))return;
+ F.ief=ief;go("pil");
+}
 function flt(q){document.querySelectorAll(".tile").forEach(t=>t.style.display=t.dataset.q.includes(q.toLowerCase())?"":"none")}
 function home(a){
  const ks=profileRubrics().filter(canOpen),S=r=>sm(r,sel(r,F.an));
@@ -499,6 +566,7 @@ function home(a){
  const done=ks.reduce((s,r)=>s+scope(r).filter(([i,m])=>D[key(r,F.an,i,m)]).length,0),exp=ks.reduce((s,r)=>s+scope(r).length,0)||1;
  const g=ks.reduce((s,r)=>s+S(r).g,0),f=ks.reduce((s,r)=>s+S(r).f,0),completion=done/exp*100;
  const rubricIcons={dipe:"baby",elem:"graduation-cap",cf:"book-open",sec:"book-open-text",daara:"book-open-check"};
+ const iefRows=allData()?dashboardIefSummary():[];
  const T=[["Pilotage","Effectif total",n(tot),"pil","chart-no-axes-column-increasing",tot===0],
  ...ks.map(r=>{const i=R[r].i[0],value=i[1](S(r));return[R[r].t,i[0],fx(value,1),r,rubricIcons[r]||"table-properties",!Number.isFinite(value)||value===0]}),
  ["Complétude","Fiches reçues",fx(completion,0)+"%","pil","clipboard-check",done===0,completion],
@@ -512,12 +580,14 @@ function home(a){
  ...(ADM()?[["Administration","Comptes et profils","Gérer","adm","settings-2"]]:[])];
  if(!canConsult())T.splice(0,T.length,...ks.map(r=>[R[r].t,"Collecte autorisée","Ouvrir",r,rubricIcons[r]||"table-properties"]),...T.filter(x=>x[0]=="Calendrier"||x[3]=="dipe-report"||x[3]=="import"||x[3]=="adm"||x[3]=="pieces"));
  const cs=F.ief?GEO[F.ief]:[...new Set(IEF.flatMap(i=>GEO[i]))];
- a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Vue d’ensemble · suivi académique</p><h1>Tableau de bord</h1><p class="sub">Collecte, indicateurs et suivi des établissements de l’Académie.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>Année scolaire <strong>${esc(F.an)}</strong></div></div>
+ a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Vue d’ensemble · suivi académique</p><h1>Tableau de bord</h1><p class="sub">Collecte, indicateurs et suivi des établissements de l’Académie.</p></div><div class="dashboard-tools"><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>Année scolaire <strong>${esc(F.an)}</strong></div>${allData()?`<button class="btn s" type="button" onclick="exportDashboardIefSummary()">Exporter Excel</button><button class="btn" type="button" onclick="go('import')">Importer des données</button>`:""}</div></div>
+ ${allData()&&F.an==CUR&&completion===0?'<div class="campaign-alert" role="status"><strong>Campagne 2026-2027 ouverte</strong><span>En attente des remontées des IEF.</span></div>':""}
  <div class="bw"><div class="tabs">${AN.map(x=>`<span class="tab${x==F.an?" on":""}" onclick="sf('an','${x}')">${x}</span>`).join("")}</div>
  <div class="tb"><select ${own()?"disabled":""} onchange="sf('ief',this.value)"><option value="">Toutes les IEF</option>${IEF.map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select>
  <select onchange="V=this.value=='1';render()"><option value="0">Toutes les fiches</option><option value="1"${V?" selected":""}>Validées uniquement</option></select>
  <input placeholder="Rechercher une rubrique…" oninput="flt(this.value)"></div>
  <div class="tg">${T.map(([t,s,v,gv,ico,pending,progress])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" onclick="go('${gv}')"><div class="th">${icon(ico)}</div><div class="tv${pending?" pending":""}">${pending?"En attente de collecte":v}</div><div class="tt">${t}</div><div class="ts">${s}</div>${progress===undefined?"":`<div class="tile-progress" role="progressbar" aria-label="Complétude des fiches reçues" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div>`}</div>`).join("")}</div></div>
+ ${allData()?`<section class="card dashboard-ief-card" aria-labelledby="dashboard-ief-title"><div class="dashboard-ief-heading"><div><h2 id="dashboard-ief-title">Suivi de la collecte par IEF</h2><p class="sm">Établissements enregistrés et fiches reçues pour ${esc(F.an)}.</p></div><div class="dashboard-ief-filter"><label for="dashboard-ief-search">Filtrer les IEF</label><input id="dashboard-ief-search" type="search" placeholder="Nom de l’IEF" oninput="filterDashboardIefs(this.value)"></div></div><div class="tw"><table class="dashboard-ief-table"><thead><tr><th>Nom de l’IEF</th><th>Établissements attendus</th><th>Fiches reçues</th><th>Taux de complétude</th><th>Dernière mise à jour</th><th>Action</th></tr></thead><tbody>${iefRows.map(row=>`<tr class="dashboard-ief-row" data-search="${esc(normalizeDashboardIefSearch(row.name+" "+row.ief))}"><td>${esc(row.name)}</td><td>${row.configured?n(row.expected):"—"}</td><td>${row.configured?n(row.received):"—"}</td><td><span class="ief-status ${row.statusClass}">${row.rate===null?row.status:`${row.rate}% · ${row.status}`}</span></td><td>${row.lastUpdate?esc(dashboardIefUpdatedAt(row.lastUpdate)):"—"}</td><td><button class="btn s ief-consult" type="button" onclick="consultIef('${esc(row.ief)}')"${row.configured?"":' disabled title="Cette IEF n’est pas encore configurée dans la plateforme."'}>Consulter</button></td></tr>`).join("")}<tr id="dashboard-ief-empty" class="dashboard-ief-empty" hidden><td colspan="6">Aucune IEF ne correspond à cette recherche.</td></tr></tbody></table></div></section>`:""}
  <div class="row" style="margin-top:16px"><button class="btn s" onclick="demoOn()">${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
 }
 const periodicStatusKey=(typeId,ief,piece)=>`${typeId}:${ief}:${piece}`;
