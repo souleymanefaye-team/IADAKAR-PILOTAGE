@@ -48,7 +48,7 @@ git remote add origin https://github.com/VOTRE-COMPTE/ia-dakar-pilotage.git && g
 
 ## 5. Cloudflare Pages
 1. https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git** → autoriser GitHub → choisir le dépôt.
-2. **Framework preset : None** · **Build command : (vide)** · **Build output directory : `public`** → **Save and Deploy**.
+2. **Framework preset : None** · **Build command : (vide)** · **Build output directory : `public`** → **Save and Deploy**. Laissez aussi la commande de déploiement vide : Pages gère lui-même le déploiement. Si une commande personnalisée est nécessaire, utilisez `npx wrangler pages deploy public` (et non `npx wrangler deploy`, réservé aux Workers).
 3. Le site est en ligne sur `https://<nom>.pages.dev` ; connectez-vous avec l'administrateur de l'étape 2.
 4. Si la connexion répond « binding DB manquant » : projet Pages → **Settings → Bindings → Add → D1 database** → variable `DB`, base `ia-dakar` → enregistrer, puis relancer un déploiement (Deployments → Retry).
 5. Nom de domaine personnalisé : onglet **Custom domains** du projet.
@@ -66,6 +66,11 @@ Tuile **Administration** de l'accueil : l'administrateur crée les comptes, **fi
 | `b:<rubrique>` | Chargé de bureau | Saisie, validation, suppression, registre de sa rubrique, pour toutes les IEF |
 
 Circuit : l'agent saisit (« Saisi ») → l'inspecteur ou le chargé de bureau **valide** (« Validé », verrouillée pour les agents). L'administrateur ne peut pas modifier son propre profil ni sa propre activation (créer un second administrateur).
+
+### Collecte, qualité et analyse
+- **Importer** : les profils autorisés, y compris l'administrateur, peuvent charger un CSV (5 Mo maximum) pour une rubrique. Téléchargez le modèle, vérifiez l'aperçu, puis confirmez : les fiches sont ajoutées au statut « Saisi » ; les doublons, fiches existantes et données invalides sont écartés.
+- **Qualité** : consultez la complétude, les fiches manquantes, les valeurs incohérentes et les saisies à valider pour l'année et l'IEF sélectionnées.
+- **Analyses** : comparez les effectifs et indicateurs par IEF, observez leur évolution par année et exportez le rapport en CSV.
 
 ## 7. Exploitation
 - **Mise à jour du site** : modifier dans VS Code → valider → synchroniser (push) : Cloudflare redéploie seul.
