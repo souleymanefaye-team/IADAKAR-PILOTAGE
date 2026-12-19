@@ -27,7 +27,7 @@ const GEO={
   "Mermoz-Sacré-Cœur"
  ]
 };
-const F={"dipe":["sp","spv","g","f","ed","edf","pop"],"elem":["cl","g","f","ens","ensq","red","ab","cand","adm"],"cf":["cl","g","f","ens","ensq","red","ab","cand","adm"],"sec":["cl","g","f","ens","ensq","red","ab","cand","adm"],"daara":["dm","ce","g","f","fac","facf","cert"]};
+const F={"dipe":["sp","spv","g","f","ed","edf","pop"],"elem":["cl","g","f","ens","ensq","red","ab","cand","adm","tb_good","tb_bad","boards","offices","classrooms_functional","classrooms_nonfunctional"],"cf":["cl","g","f","ens","ensq","red","ab","cand","adm","tb_good","tb_bad","boards","offices","classrooms_functional","classrooms_nonfunctional"],"sec":["cl","g","f","ens","ensq","red","ab","cand","adm","tb_good","tb_bad","boards","offices","classrooms_functional","classrooms_nonfunctional"],"daara":["dm","ce","g","f","fac","facf","cert","tb_good","tb_bad","boards","offices","classrooms_functional","classrooms_nonfunctional"]};
 const U={"elem":1,"cf":1,"sec":1};
 const DIPE_REPORT_FIELDS=[
  "public_em","public_ctp","public_cpe","community_class","community_ctp","community_em","private_other",

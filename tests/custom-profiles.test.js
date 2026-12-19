@@ -94,6 +94,22 @@ test("custom profile data is restricted to its IEF and rubrics", async () => {
   assert.deepEqual(result.cal.map(x => x.id), ["2025-2026_elem_0"]);
 });
 
+test("school infrastructure fields are accepted and saved for Daara data", async () => {
+  request.db.user = { id: 1, email: "admin@example.sn", profil: "admin", ief: "Dakar-Plateau", custom_profile_id: null };
+  const infrastructureFields = ["tb_good", "tb_bad", "boards", "offices", "classrooms_functional", "classrooms_nonfunctional"];
+  for (const rubric of ["elem", "cf", "sec", "daara"]) {
+    assert.ok(infrastructureFields.every(field => C.F[rubric].includes(field)));
+  }
+  const r = "daara", an = "2025-2026", ief = "Dakar-Plateau", com = "Plateau", id = ficheId(r, an, ief, com);
+  const fields = Object.fromEntries(C.F[r].map(field => [field, 0]));
+  Object.assign(fields, { tb_good: 12, tb_bad: 3, boards: 4, offices: 5, classrooms_functional: 6, classrooms_nonfunctional: 1 });
+  const response = await request(`ief/${id}`, "PUT", { id, r, an, ief, com, st: "saisi", ...fields });
+  assert.equal(response.status, 200);
+  assert.deepEqual(Object.fromEntries(infrastructureFields.map(field => [field, JSON.parse(request.db.writes.at(-1).params[6])[field]])), {
+    tb_good: 12, tb_bad: 3, boards: 4, offices: 5, classrooms_functional: 6, classrooms_nonfunctional: 1
+  });
+});
+
 test("AI analysis accepts aggregate data only within the custom profile scope", async () => {
   const response = await request("ai-analysis", "POST", analysisPayload());
   assert.equal(response.status, 200);
