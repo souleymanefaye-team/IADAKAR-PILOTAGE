@@ -152,6 +152,27 @@ main#app{width:min(1320px,100%);max-width:1320px;min-height:calc(100vh - 128px);
 .ief-consult{min-height:34px;padding:6px 11px;font-size:12px}
 .dashboard-ief-table tr[hidden]{display:none}
 .dashboard-ief-empty td{text-align:center;color:var(--mu)}
+.skeleton-block{display:block;width:var(--skeleton-width,68%);height:12px;border-radius:999px;background:linear-gradient(100deg,#e2e8f0 30%,#f1f5f9 50%,#e2e8f0 70%);background-size:200% 100%;animation:skeleton-shimmer 1.25s ease-in-out infinite}
+.table-skeleton{width:100%;overflow:hidden}
+.table-skeleton table{width:100%;table-layout:fixed;border-collapse:collapse}
+.table-skeleton th,.table-skeleton td{height:44px;padding:11px 12px}
+.table-skeleton th{background:color-mix(in srgb,var(--bg) 75%,var(--sf))}
+.table-skeleton th .skeleton-block{height:10px}
+.table-skeleton td .skeleton-block{height:13px}
+.table-skeleton .dashboard-ief-table{min-width:860px}
+.tile-skeleton{cursor:default}
+.tile-skeleton:hover{transform:none;box-shadow:0 4px 14px rgba(15,23,42,.035)}
+.tile-skeleton-top{height:18px;display:flex;justify-content:flex-end;margin-bottom:12px}
+.tile-skeleton-top .skeleton-block{width:18px;height:18px;border-radius:5px}
+.tile-skeleton-value{width:58%;height:26px;margin:2px 0 8px}
+.tile-skeleton-title{width:68%;height:13px;margin:4px 0}
+.tile-skeleton-note{width:85%;height:11px;margin-top:3px}
+.chart-skeleton{width:100%;height:210px;border-radius:10px}
+.metric-skeleton{height:30px;width:55%;margin:8px 0}
+.detail-skeleton{height:11px;width:80%}
+.sync-error{margin:0 0 16px;padding:11px 14px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:13px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes skeleton-shimmer{to{background-position:-200% 0}}
 .card,.bw,.fb{border:1px solid var(--bd);border-radius:15px;background:var(--sf);box-shadow:0 5px 18px rgba(15,23,42,.035)}
 .bw{border-width:1px;border-color:var(--bd)}
 .card{padding:20px;margin-bottom:18px}.card h2{font-size:16px;letter-spacing:-.01em}
@@ -253,7 +274,7 @@ th,td{padding:9px 10px}
   <div class="login-masthead">
     <div class="brand-symbol" aria-hidden="true"><svg class="senegal-flag" viewBox="0 0 90 60" focusable="false"><rect width="30" height="60" fill="#00853f"/><rect x="30" width="30" height="60" fill="#fdef42"/><rect x="60" width="30" height="60" fill="#e31b23"/><polygon points="45,15 48.5,26.5 60.5,26.5 50.8,33.6 54.5,45 45,38 35.5,45 39.2,33.6 29.5,26.5 41.5,26.5" fill="#00853f"/></svg></div>
     <div><b>INSPECTION D’ACADÉMIE DE DAKAR</b><span>Ministère de l’Éducation nationale · République du Sénégal</span></div>
-    <div class="login-date" aria-label="Date du jour à Dakar" data-dakar-date>Chargement…</div>
+    <div class="login-date" aria-label="Date du jour à Dakar" data-dakar-date></div>
     <div class="senegal-mark" aria-label="Couleurs du Sénégal"><i></i><i></i><i></i></div>
   </div>
   <div class="login-layout">
@@ -415,7 +436,7 @@ const DIPE_DERIVED_FIELDS=new Set(["network_public","network_community","network
 const $=s=>document.querySelector(s);
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let D={},DB=null,demo=false,view="home",P="dir",F={an:CUR,ief:"",com:""};
+let D={},DB=null,demo=false,DATA_LOADING=false,DATA_LOAD_ERROR="",view="home",P="dir",F={an:CUR,ief:"",com:""};
 let Eo={},V=false,CAL={},USERS={},PROFILES=[],ACTIVE_PROFILE=null,DIPE_SYN={},DIPE_DRAFT={},DIPE_INVALID_FIELDS=new Set(),DIPE_LOADED=false,DIPE_SAVING=false,DIPE_MSG="",DIPE_ERR="",ADMMSG="",USER_ERR="",PROFILE_MSG="",PROFILE_ERR="",CAL_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff",QUALITY_R="all",QUALITY_KIND="all",QUALITY_QUERY="",QUALITY_LIMIT="100",PERIODIC_TYPES=[],PERIODIC_STATUS={},PERIODIC_MONTH=+new Intl.DateTimeFormat("en",{timeZone:"Africa/Dakar",month:"numeric"}).format(new Date()),PERIODIC_IEF="",PERIODIC_LOADING=false,PERIODIC_ERROR="",PERIODIC_TYPE_MSG="",PERIODIC_BUSY=new Set(),PERIODIC_PERIOD="",PERIODIC_LOAD_ID=0,AI_RESULT="",AI_RESULT_CONTEXT="",AI_ERROR="",AI_LOADING=false;
 const pt=()=>P.split(":")[0],pv=()=>P.slice(2);
 const custom=()=>pt()=="c",own=()=>pt()=="i"||pt()=="a"||custom(),ownIef=()=>custom()?ME?.ief:pv(),ADM=()=>P=="admin";
@@ -461,7 +482,7 @@ updateDakarDate();
 setInterval(updateDakarDate,60000);
 function menu(){
  const flag='<svg class="senegal-flag" viewBox="0 0 90 60" focusable="false"><rect width="30" height="60" fill="#00853f"/><rect x="30" width="30" height="60" fill="#fdef42"/><rect x="60" width="30" height="60" fill="#e31b23"/><polygon points="45,15 48.5,26.5 60.5,26.5 50.8,33.6 54.5,45 45,38 35.5,45 39.2,33.6 29.5,26.5 41.5,26.5" fill="#00853f"/></svg>';
- $("#hd").innerHTML=`<div class="rep"><div class="rep-inner"><div class="brand-symbol" aria-hidden="true">${flag}</div><div class="rep-copy"><b class="r1">RÉPUBLIQUE DU SÉNÉGAL</b><b class="r2">MINISTÈRE DE L’ÉDUCATION NATIONALE</b><b class="r3">INSPECTION D’ACADÉMIE DE DAKAR</b></div><div class="date-chip" aria-label="Date du jour à Dakar" data-dakar-date>Chargement…</div><span class="official-tag">Portail institutionnel</span></div></div>
+ $("#hd").innerHTML=`<div class="rep"><div class="rep-inner"><div class="brand-symbol" aria-hidden="true">${flag}</div><div class="rep-copy"><b class="r1">RÉPUBLIQUE DU SÉNÉGAL</b><b class="r2">MINISTÈRE DE L’ÉDUCATION NATIONALE</b><b class="r3">INSPECTION D’ACADÉMIE DE DAKAR</b></div><div class="date-chip" aria-label="Date du jour à Dakar" data-dakar-date>${dakarDateFormat.format(new Date())}</div><span class="official-tag">Portail institutionnel</span></div></div>
  <div class="strip"><div class="app-header-inner">
  <button class="app-brand" type="button" onclick="go('home')" aria-label="Retour au tableau de bord"><span class="brand-symbol" aria-hidden="true">${flag}</span><span class="app-brand-copy"><strong>IA Dakar</strong><small>Pilotage &amp; suivi</small></span></button>
  <nav class="app-nav" aria-label="Navigation principale">
@@ -559,7 +580,17 @@ function consultIef(ief){
  if(!allData()||!IEF.includes(ief))return;
  F.ief=ief;go("pil");
 }
-function flt(q){document.querySelectorAll(".tile").forEach(t=>t.style.display=t.dataset.q.includes(q.toLowerCase())?"":"none")}
+function tableSkeleton(columns,rows=4,className="",announce=true){
+ const widths=[70,52,84,64,76,45,88,58,68,80];
+ const cell=(row,column)=>`<span class="skeleton-block" style="--skeleton-width:${widths[(row*3+column)%widths.length]}%"></span>`;
+ return`<div class="table-skeleton"${announce?' role="status" aria-label="Chargement des données" aria-busy="true"':' aria-hidden="true"'}><table class="skeleton-table ${className}" aria-hidden="true"><thead><tr>${Array.from({length:columns},(_,column)=>`<th>${cell(0,column)}</th>`).join("")}</tr></thead><tbody>${Array.from({length:rows},(_,row)=>`<tr>${Array.from({length:columns},(_,column)=>`<td>${cell(row+1,column)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function tileGridSkeleton(count){
+ return`<div class="tg" role="status" aria-label="Chargement des indicateurs" aria-busy="true">${Array.from({length:count},()=>'<div class="tile tile-skeleton" aria-hidden="true"><div class="tile-skeleton-top"><span class="skeleton-block"></span></div><span class="skeleton-block tile-skeleton-value"></span><span class="skeleton-block tile-skeleton-title"></span><span class="skeleton-block tile-skeleton-note"></span></div>').join("")}</div>`;
+}
+function metricCardSkeletons(labels){return labels.map(label=>`<div class="card" aria-hidden="true"><h3>${label}</h3><span class="skeleton-block metric-skeleton"></span><span class="skeleton-block detail-skeleton"></span></div>`).join("")}
+function metricGridSkeleton(labels){return`<div class="grid" role="status" aria-label="Chargement des indicateurs" aria-busy="true">${metricCardSkeletons(labels)}</div>`}
+function flt(q){document.querySelectorAll(".tile").forEach(t=>t.style.display=(t.dataset.q||"").includes(q.toLowerCase())?"":"none")}
 function home(a){
  const ks=profileRubrics().filter(canOpen),S=r=>sm(r,sel(r,F.an));
  const tot=ks.reduce((s,r)=>s+S(r).eff,0);
@@ -573,7 +604,7 @@ function home(a){
  ["Parité F/G","Indice global",fx(f/g,2),"pil","venus-and-mars",!Number.isFinite(f/g)||f/g===0],
  ["Analyses","Comparaisons et tendances","Ouvrir","analysis","chart-no-axes-combined"],
  ["Qualité des données","Complétude et cohérence","Vérifier","quality","shield-check"],
- ...(canReadPeriodic()?(()=>{const c=periodicCounts(F.ief?[F.ief]:periodicScopeIefs());return[["Pièces périodiques",PERIODIC_LOADING?"Chargement…":PERIODIC_ERROR?"Compteur indisponible":`${n(c.non)} non traité(s)`,PERIODIC_LOADING?"…":PERIODIC_ERROR?"—":`${n(c.remaining)} restant(s) à traiter`,"pieces","files"]]})():[]),
+ ...(canReadPeriodic()?(()=>{const c=periodicCounts(F.ief?[F.ief]:periodicScopeIefs());return[["Pièces périodiques",PERIODIC_LOADING?'<span class="skeleton-block" style="width:72%;height:14px" aria-hidden="true"></span>':PERIODIC_ERROR?"Compteur indisponible":`${n(c.non)} non traité(s)`,PERIODIC_LOADING?'<span class="skeleton-block" style="width:88%;height:11px" aria-hidden="true"></span>':PERIODIC_ERROR?"—":`${n(c.remaining)} restant(s) à traiter`,"pieces","files"]]})():[]),
  ...(canDipeReport()?[["Synthèse DIPE","10 sections · tableaux et indicateurs","Ouvrir","dipe-report","book-open-check"]]:[]),
  ...(canImportAny()?[["Import CSV","Importer des fiches","Ouvrir","import","upload"]]:[]),
  ...(!canConsult()&&canCal()?[["Calendrier","Échéances de collecte","Gérer","pil","calendar-days"]]:[]),
@@ -581,14 +612,15 @@ function home(a){
  if(!canConsult())T.splice(0,T.length,...ks.map(r=>[R[r].t,"Collecte autorisée","Ouvrir",r,rubricIcons[r]||"table-properties"]),...T.filter(x=>x[0]=="Calendrier"||x[3]=="dipe-report"||x[3]=="import"||x[3]=="adm"||x[3]=="pieces"));
  const cs=F.ief?GEO[F.ief]:[...new Set(IEF.flatMap(i=>GEO[i]))];
  a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Vue d’ensemble · suivi académique</p><h1>Tableau de bord</h1><p class="sub">Collecte, indicateurs et suivi des établissements de l’Académie.</p></div><div class="dashboard-tools"><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>Année scolaire <strong>${esc(F.an)}</strong></div>${allData()?`<button class="btn s" type="button" onclick="exportDashboardIefSummary()">Exporter Excel</button><button class="btn" type="button" onclick="go('import')">Importer des données</button>`:""}</div></div>
- ${allData()&&F.an==CUR&&completion===0?'<div class="campaign-alert" role="status"><strong>Campagne 2026-2027 ouverte</strong><span>En attente des remontées des IEF.</span></div>':""}
+ ${DATA_LOAD_ERROR?`<p class="sync-error" role="alert">${esc(DATA_LOAD_ERROR)}</p>`:""}
+ ${!DATA_LOADING&&!DATA_LOAD_ERROR&&allData()&&F.an==CUR&&completion===0?'<div class="campaign-alert" role="status"><strong>Campagne 2026-2027 ouverte</strong><span>En attente des remontées des IEF.</span></div>':""}
  <div class="bw"><div class="tabs">${AN.map(x=>`<span class="tab${x==F.an?" on":""}" onclick="sf('an','${x}')">${x}</span>`).join("")}</div>
  <div class="tb"><select ${own()?"disabled":""} onchange="sf('ief',this.value)"><option value="">Toutes les IEF</option>${IEF.map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select>
  <select onchange="V=this.value=='1';render()"><option value="0">Toutes les fiches</option><option value="1"${V?" selected":""}>Validées uniquement</option></select>
  <input placeholder="Rechercher une rubrique…" oninput="flt(this.value)"></div>
- <div class="tg">${T.map(([t,s,v,gv,ico,pending,progress])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" onclick="go('${gv}')"><div class="th">${icon(ico)}</div><div class="tv${pending?" pending":""}">${pending?"En attente de collecte":v}</div><div class="tt">${t}</div><div class="ts">${s}</div>${progress===undefined?"":`<div class="tile-progress" role="progressbar" aria-label="Complétude des fiches reçues" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div>`}</div>`).join("")}</div></div>
- ${allData()?`<section class="card dashboard-ief-card" aria-labelledby="dashboard-ief-title"><div class="dashboard-ief-heading"><div><h2 id="dashboard-ief-title">Suivi de la collecte par IEF</h2><p class="sm">Établissements enregistrés et fiches reçues pour ${esc(F.an)}.</p></div><div class="dashboard-ief-filter"><label for="dashboard-ief-search">Filtrer les IEF</label><input id="dashboard-ief-search" type="search" placeholder="Nom de l’IEF" oninput="filterDashboardIefs(this.value)"></div></div><div class="tw"><table class="dashboard-ief-table"><thead><tr><th>Nom de l’IEF</th><th>Établissements attendus</th><th>Fiches reçues</th><th>Taux de complétude</th><th>Dernière mise à jour</th><th>Action</th></tr></thead><tbody>${iefRows.map(row=>`<tr class="dashboard-ief-row" data-search="${esc(normalizeDashboardIefSearch(row.name+" "+row.ief))}"><td>${esc(row.name)}</td><td>${row.configured?n(row.expected):"—"}</td><td>${row.configured?n(row.received):"—"}</td><td><span class="ief-status ${row.statusClass}">${row.rate===null?row.status:`${row.rate}% · ${row.status}`}</span></td><td>${row.lastUpdate?esc(dashboardIefUpdatedAt(row.lastUpdate)):"—"}</td><td><button class="btn s ief-consult" type="button" onclick="consultIef('${esc(row.ief)}')"${row.configured?"":' disabled title="Cette IEF n’est pas encore configurée dans la plateforme."'}>Consulter</button></td></tr>`).join("")}<tr id="dashboard-ief-empty" class="dashboard-ief-empty" hidden><td colspan="6">Aucune IEF ne correspond à cette recherche.</td></tr></tbody></table></div></section>`:""}
- <div class="row" style="margin-top:16px"><button class="btn s" onclick="demoOn()">${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
+ ${DATA_LOADING?tileGridSkeleton(T.length):`<div class="tg">${T.map(([t,s,v,gv,ico,pending,progress])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" onclick="go('${gv}')"><div class="th">${icon(ico)}</div><div class="tv${pending?" pending":""}">${pending?"En attente de collecte":v}</div><div class="tt">${t}</div><div class="ts">${s}</div>${progress===undefined?"":`<div class="tile-progress" role="progressbar" aria-label="Complétude des fiches reçues" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div>`}</div>`).join("")}</div>`}</div>
+ ${allData()?`<section class="card dashboard-ief-card" aria-labelledby="dashboard-ief-title"><div class="dashboard-ief-heading"><div><h2 id="dashboard-ief-title">Suivi de la collecte par IEF</h2><p class="sm">Établissements enregistrés et fiches reçues pour ${esc(F.an)}.</p></div><div class="dashboard-ief-filter"><label for="dashboard-ief-search">Filtrer les IEF</label><input id="dashboard-ief-search" type="search" placeholder="Nom de l’IEF" oninput="filterDashboardIefs(this.value)"></div></div><div class="tw">${DATA_LOADING?tableSkeleton(6,DASHBOARD_IEFS.length,"dashboard-ief-table"):`<table class="dashboard-ief-table"><thead><tr><th>Nom de l’IEF</th><th>Établissements attendus</th><th>Fiches reçues</th><th>Taux de complétude</th><th>Dernière mise à jour</th><th>Action</th></tr></thead><tbody>${iefRows.map(row=>`<tr class="dashboard-ief-row" data-search="${esc(normalizeDashboardIefSearch(row.name+" "+row.ief))}"><td>${esc(row.name)}</td><td>${row.configured?n(row.expected):"—"}</td><td>${row.configured?n(row.received):"—"}</td><td><span class="ief-status ${row.statusClass}">${row.rate===null?row.status:`${row.rate}% · ${row.status}`}</span></td><td>${row.lastUpdate?esc(dashboardIefUpdatedAt(row.lastUpdate)):"—"}</td><td><button class="btn s ief-consult" type="button" onclick="consultIef('${esc(row.ief)}')"${row.configured?"":' disabled title="Cette IEF n’est pas encore configurée dans la plateforme."'}>Consulter</button></td></tr>`).join("")}<tr id="dashboard-ief-empty" class="dashboard-ief-empty" hidden><td colspan="6">Aucune IEF ne correspond à cette recherche.</td></tr></tbody></table>`}</div></section>`:""}
+ <div class="row" style="margin-top:16px"><button class="btn s" onclick="demoOn()" ${DATA_LOADING?"disabled":""}>${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
 }
 const periodicStatusKey=(typeId,ief,piece)=>`${typeId}:${ief}:${piece}`;
 const periodicStateLabels={traite:"Traité",en_cours:"En cours",non:"Non traité"};
@@ -637,6 +669,7 @@ async function savePeriodicType(event,form){
 function periodicPieces(a){
  const scopeIefs=periodicScopeIefs(),visibleIefs=periodicVisibleIefs(),summary=periodicCounts(scopeIefs);
  const byIef=scopeIefs.map(ief=>({ief,...periodicCounts([ief])}));
+ const summaryCards=PERIODIC_LOADING?metricGridSkeleton(["Pièces attendues","Traitées","En cours","Non traitées","Restant à traiter"]):`<div class="grid"><div class="card"><h3>Pièces attendues</h3><div class="big">${n(summary.total)}</div><div class="sm">${n(scopeIefs.length)} IEF dans le périmètre</div></div><div class="card"><h3>Traitées</h3><div class="big">${n(summary.traite)}</div><div class="sm">État « traité »</div></div><div class="card"><h3>En cours</h3><div class="big">${n(summary.enCours)}</div><div class="sm">Traitement commencé</div></div><div class="card"><h3>Non traitées</h3><div class="big">${n(summary.non)}</div><div class="sm">État « non »</div></div><div class="card"><h3>Restant à traiter</h3><div class="big">${n(summary.remaining)}</div><div class="sm">En cours et non traitées</div></div></div>`;
  const typeRows=PERIODIC_TYPES.map(type=>`<tr><td><form class="periodic-type-form" data-type-id="${type.id}" onsubmit="return savePeriodicType(event,this)"><input name="nom" value="${esc(type.nom)}" maxlength="120" required aria-label="Type de pièce"><input name="quantite" type="number" min="1" max="100" value="${type.quantite}" required aria-label="Nombre de pièces attendues par IEF"><button class="btn s" type="submit">Enregistrer</button></form></td><td>${type.quantite} pièce(s) attendue(s) par IEF et par mois</td></tr>`).join("");
  const pieceRows=visibleIefs.flatMap(ief=>PERIODIC_TYPES.flatMap(type=>Array.from({length:type.quantite},(_,index)=>{
   const piece=index+1,key=periodicStatusKey(type.id,ief,piece),etat=PERIODIC_STATUS[key]||"non",disabled=!canWritePeriodic(ief)||demo||PERIODIC_BUSY.has(key);
@@ -644,14 +677,14 @@ function periodicPieces(a){
  }))).join("");
  const monthOptions=periodicMonths.map((month,index)=>`<option value="${index+1}"${PERIODIC_MONTH==index+1?" selected":""}>${month}</option>`).join("");
  const iefOptions=allData()?`<div><label for="periodic-ief">IEF affichée</label><select id="periodic-ief" onchange="PERIODIC_IEF=this.value;render()"><option value="">Toutes les IEF</option>${IEF.map(ief=>`<option value="${esc(ief)}"${PERIODIC_IEF==ief?" selected":""}>${esc(ief)}</option>`).join("")}</select></div>`:"";
- const iefSummary=allData()?`<div class="card tw"><h2>Compteurs par IEF</h2><table><thead><tr><th>IEF</th><th>Total</th><th>Traitées</th><th>En cours</th><th>Non traitées</th><th>Restant à traiter</th></tr></thead><tbody>${byIef.map(x=>`<tr><td>${esc(x.ief)}</td><td>${n(x.total)}</td><td>${n(x.traite)}</td><td>${n(x.enCours)}</td><td>${n(x.non)}</td><td>${n(x.remaining)}</td></tr>`).join("")}</tbody></table></div>`:"";
- a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Accueil · suivi documentaire</p><h1>Pièces périodiques</h1><p class="sub">Suivez individuellement les pièces attendues pour chaque IEF et chaque mois. Les états sont partagés entre l’IEF concernée et l’Inspection d’Académie.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>${PERIODIC_LOADING?"Chargement…":esc(F.an+" · "+periodicMonths[PERIODIC_MONTH-1])}</div></div>
+ const iefSummary=allData()?`<div class="card tw"><h2>Compteurs par IEF</h2>${PERIODIC_LOADING?tableSkeleton(6,Math.max(1,scopeIefs.length)):`<table><thead><tr><th>IEF</th><th>Total</th><th>Traitées</th><th>En cours</th><th>Non traitées</th><th>Restant à traiter</th></tr></thead><tbody>${byIef.map(x=>`<tr><td>${esc(x.ief)}</td><td>${n(x.total)}</td><td>${n(x.traite)}</td><td>${n(x.enCours)}</td><td>${n(x.non)}</td><td>${n(x.remaining)}</td></tr>`).join("")}</tbody></table>`}</div>`:"";
+ a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Accueil · suivi documentaire</p><h1>Pièces périodiques</h1><p class="sub">Suivez individuellement les pièces attendues pour chaque IEF et chaque mois. Les états sont partagés entre l’IEF concernée et l’Inspection d’Académie.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>${esc(F.an+" · "+periodicMonths[PERIODIC_MONTH-1])}</div></div>
  <div class="card quality-controls"><div><label for="periodic-year">Année scolaire</label><select id="periodic-year" onchange="F.an=this.value;loadPeriodicPieces()">${AN.map(year=>`<option value="${esc(year)}"${year==F.an?" selected":""}>${esc(year)}</option>`).join("")}</select></div><div><label for="periodic-month">Mois</label><select id="periodic-month" onchange="PERIODIC_MONTH=+this.value;loadPeriodicPieces()">${monthOptions}</select></div>${iefOptions}</div>
  ${PERIODIC_ERROR?`<p class="no" role="alert">${esc(PERIODIC_ERROR)}</p>`:""}${PERIODIC_TYPE_MSG?`<p class="sm" role="status">${esc(PERIODIC_TYPE_MSG)}</p>`:""}
- <div class="grid"><div class="card"><h3>Pièces attendues</h3><div class="big">${n(summary.total)}</div><div class="sm">${n(scopeIefs.length)} IEF dans le périmètre</div></div><div class="card"><h3>Traitées</h3><div class="big">${n(summary.traite)}</div><div class="sm">État « traité »</div></div><div class="card"><h3>En cours</h3><div class="big">${n(summary.enCours)}</div><div class="sm">Traitement commencé</div></div><div class="card"><h3>Non traitées</h3><div class="big">${n(summary.non)}</div><div class="sm">État « non »</div></div><div class="card"><h3>Restant à traiter</h3><div class="big">${n(summary.remaining)}</div><div class="sm">En cours et non traitées</div></div></div>
+ ${summaryCards}
  ${iefSummary}
- ${canManagePeriodicTypes()?`<div class="card"><h2>Types de pièces et quantités attendues</h2><p class="sm">La quantité s’applique à chaque IEF, pour chaque mois. Les modifications de quantité ne peuvent pas supprimer des suivis déjà enregistrés.</p><form class="periodic-type-form" onsubmit="return savePeriodicType(event,this)"><input name="nom" maxlength="120" placeholder="Nom du type de pièce" aria-label="Nom du type de pièce" required><input name="quantite" type="number" min="1" max="100" value="1" aria-label="Nombre de pièces attendues par IEF" required><button class="btn" type="submit">Ajouter un type</button></form>${PERIODIC_TYPES.length?`<div class="tw"><table><thead><tr><th>Type modifiable</th><th>Quantité</th></tr></thead><tbody>${typeRows}</tbody></table></div>`:'<p class="note">Aucun type configuré. Ajoutez un type pour commencer le suivi.</p>'}</div>`:""}
- <div class="card tw"><div class="report-heading"><div><h2>Suivi individuel des pièces · ${visibleIefs.length==1?esc(visibleIefs[0]):"Toutes les IEF"}</h2><p class="sm">Chaque pièce conserve son propre état. Le compteur « restant à traiter » comprend les pièces « en cours » et « non traitées ».</p></div></div>${PERIODIC_LOADING?'<p class="note">Chargement des données…</p>':PERIODIC_TYPES.length?pieceRows?`<table><thead><tr><th>IEF</th><th>Type de pièce</th><th>Pièce</th><th>État</th></tr></thead><tbody>${pieceRows}</tbody></table>`:'<p class="note">Aucune pièce dans ce filtre.</p>':'<p class="note">Aucun type de pièce n’est encore configuré par l’IA.</p>'}</div>`;
+ ${canManagePeriodicTypes()?`<div class="card"><h2>Types de pièces et quantités attendues</h2><p class="sm">La quantité s’applique à chaque IEF, pour chaque mois. Les modifications de quantité ne peuvent pas supprimer des suivis déjà enregistrés.</p><form class="periodic-type-form" onsubmit="return savePeriodicType(event,this)"><input name="nom" maxlength="120" placeholder="Nom du type de pièce" aria-label="Nom du type de pièce" required><input name="quantite" type="number" min="1" max="100" value="1" aria-label="Nombre de pièces attendues par IEF" required><button class="btn" type="submit">Ajouter un type</button></form>${PERIODIC_LOADING?tableSkeleton(2,3):PERIODIC_TYPES.length?`<div class="tw"><table><thead><tr><th>Type modifiable</th><th>Quantité</th></tr></thead><tbody>${typeRows}</tbody></table></div>`:PERIODIC_ERROR?"":'<p class="note">Aucun type configuré. Ajoutez un type pour commencer le suivi.</p>'}</div>`:""}
+ <div class="card tw"><div class="report-heading"><div><h2>Suivi individuel des pièces · ${visibleIefs.length==1?esc(visibleIefs[0]):"Toutes les IEF"}</h2><p class="sm">Chaque pièce conserve son propre état. Le compteur « restant à traiter » comprend les pièces « en cours » et « non traitées ».</p></div></div>${PERIODIC_LOADING?tableSkeleton(4,5):PERIODIC_ERROR?"":PERIODIC_TYPES.length?pieceRows?`<table><thead><tr><th>IEF</th><th>Type de pièce</th><th>Pièce</th><th>État</th></tr></thead><tbody>${pieceRows}</tbody></table>`:'<p class="note">Aucune pièce dans ce filtre.</p>':'<p class="note">Aucun type de pièce n’est encore configuré par l’IA.</p>'}</div>`;
 }
 const dipeSynthId=(an,ief)=>[an,IEF.indexOf(ief)].join("_");
 const dipeColumnLabel=column=>column.label.replace("{year}",F.an.slice(0,4));
@@ -729,9 +762,10 @@ function exportDipeReport(){
  downloadCSVFile("synthese-dipe-"+F.an+".csv",rows);
 }
 function dipeReport(a){
- const canEdit=canEditDipeReport()&&!demo,iefs=IEF.filter(i=>!F.ief||i==F.ief);
+ const canEdit=canEditDipeReport()&&!demo,iefs=IEF.filter(i=>!F.ief||i==F.ief),dipeLoading=DATA_LOADING&&!DIPE_LOADED;
  const makeTable=table=>{
   const grouped=table.columns.some(c=>c.group);
+  if(dipeLoading)return`<div class="card tw"><h3>${esc(table.title)}</h3>${table.note?`<p class="sm">${esc(table.note.replace("{year}",F.an.slice(0,4)).replace("{yearEnd}",F.an.slice(5)))}</p>`:""}${tableSkeleton(table.columns.length+1,iefs.length+(iefs.length>1?1:0),"dipe-table",false)}</div>`;
   let head=grouped
    ?`<tr><th rowspan="2" scope="col">IEF</th>${(()=>{const segments=[];table.columns.forEach(c=>{const group=c.group||"";if(segments.at(-1)?.group===group)segments.at(-1).count++;else segments.push({group,count:1})});return segments.map(s=>`<th scope="colgroup" colspan="${s.count}">${s.group?esc(s.group.replace("{year}",F.an.slice(0,4))):"&nbsp;"}</th>`).join("")})()}</tr><tr>${table.columns.map(c=>`<th scope="col">${esc(dipeColumnLabel(c))}</th>`).join("")}</tr>`
     :`<tr><th scope="col">IEF</th>${table.columns.map(c=>`<th scope="col">${esc(dipeColumnLabel(c))}</th>`).join("")}</tr>`;
@@ -745,8 +779,8 @@ function dipeReport(a){
  a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Outil de synthèse et d’analyse · réservé au DIPE</p><h1>Synthèse DIPE</h1><p class="sub">Données par IEF et année scolaire. Les effectifs des fiches DIPE existantes sont calculés automatiquement.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>${esc(F.an)}${F.ief?" · "+esc(F.ief):" · Académie"}</div></div>
  ${bar()}
  <div class="row" id="dipe-report-actions">${canEdit?`<button class="btn" type="button" onclick="saveDipeReport()" ${!DIPE_LOADED||DIPE_SAVING?"disabled":""}>${DIPE_SAVING?"Enregistrement…":"Enregistrer les modifications"}</button>`:""}<button class="btn s" type="button" onclick="exportDipeReport()" ${!DIPE_LOADED?"disabled":""}>Exporter CSV</button><button class="btn s" type="button" onclick="window.print()">Imprimer / PDF</button></div>
- <p id="dipe-report-status" class="${DIPE_ERR?"no":"sm"}" role="status">${esc(DIPE_ERR||DIPE_MSG||(DIPE_LOADED?(canEdit?"Les champs modifiables sont enregistrés séparément pour chaque IEF et année scolaire.":"Consultation en lecture seule."):"Chargement des synthèses DIPE…"))}</p>
- <div class="dipe-report-form">${DIPE_REPORT_SECTIONS.map((section,index)=>`<details class="card dipe-section"${index===0?" open":""}><summary>${esc(section.title.replace("{year}",F.an.slice(0,4)))}</summary><div class="dipe-section-body">${section.tables.map(makeTable).join("")}</div></details>`).join("")}</div>`;
+ ${dipeLoading?'<p class="sr-only" role="status">Chargement des synthèses DIPE…</p>':`<p id="dipe-report-status" class="${DIPE_ERR?"no":"sm"}" role="status">${esc(DIPE_ERR||DIPE_MSG||(DIPE_LOADED?(canEdit?"Les champs modifiables sont enregistrés séparément pour chaque IEF et année scolaire.":"Consultation en lecture seule."):""))}</p>`}
+ <div class="dipe-report-form" aria-busy="${dipeLoading}">${!DIPE_LOADED&&!dipeLoading?"":DIPE_REPORT_SECTIONS.map((section,index)=>`<details class="card dipe-section"${index===0?" open":""}><summary>${esc(section.title.replace("{year}",F.an.slice(0,4)))}</summary><div class="dipe-section-body">${section.tables.map(makeTable).join("")}</div></details>`).join("")}</div>`;
 }
 function render(){
  const a=$("#app");
@@ -1089,8 +1123,9 @@ async function executeImport(){
 function pil(a){
  const ks=profileRubrics().filter(r=>canOpen(r)||canCal()),pa=prev();
  const done=r=>scope(r).filter(([i,m])=>D[key(r,F.an,i,m)]).length,tot=ks.reduce((s,r)=>s+done(r),0),exp=ks.reduce((s,r)=>s+scope(r).length,0)||1;
- if(!canConsult()){a.innerHTML=`<h1>Calendrier de collecte</h1><p class="sub">Échéances de votre IEF · ${F.an}</p>${bar()}${calCard(ks,done)}`;return}
- a.innerHTML=`<h1>Pilotage</h1><p class="sub">Vue consolidée de l’Académie de Dakar · ${F.an}</p>${bar()}
+ if(!canConsult()){a.innerHTML=`<h1>Calendrier de collecte</h1><p class="sub">Échéances de votre IEF · ${F.an}</p>${bar()}${DATA_LOAD_ERROR?`<p class="sync-error" role="alert">${esc(DATA_LOAD_ERROR)}</p>`:DATA_LOADING?tableSkeleton(4,4):calCard(ks,done)}`;return}
+ if(DATA_LOADING){a.innerHTML=`<h1>Pilotage</h1><p class="sub">Vue consolidée de l’Académie de Dakar · ${F.an}</p>${bar()}<div class="grid" role="status" aria-label="Chargement des indicateurs" aria-busy="true">${metricCardSkeletons(["Complétude de la collecte",...ks.map(r=>R[r].t)])}</div><div class="card"><h2>Évolution des effectifs par rubrique</h2><div class="chart-skeleton skeleton-block" aria-hidden="true"></div></div><div class="card tw"><h2>Indicateurs clés</h2>${tableSkeleton(5,8)}</div><div class="card tw"><h2>Suivi de la collecte par IEF</h2>${tableSkeleton(7,Math.max(1,IEF.length))}</div>`;return}
+ a.innerHTML=`<h1>Pilotage</h1><p class="sub">Vue consolidée de l’Académie de Dakar · ${F.an}</p>${bar()}${DATA_LOAD_ERROR?`<p class="sync-error" role="alert">${esc(DATA_LOAD_ERROR)}</p>`:""}
  <div class="grid"><div class="card"><h3>Complétude de la collecte</h3><div class="big">${fx(tot/exp*100,0)}%</div><div class="bar"><i style="width:${tot/exp*100||0}%"></i></div><div class="sm">${tot} / ${exp} fiches commune</div></div>
  ${ks.map(r=>`<div class="card"><h3>${R[r].t}</h3><div class="big">${n(sm(r,sel(r,F.an)).eff)}</div><div class="sm">effectif · parité ${fx(sm(r,sel(r,F.an)).f/sm(r,sel(r,F.an)).g,2)}</div></div>`).join("")}</div>
  <div class="card"><h2>Évolution des effectifs par rubrique</h2>${chart(ks.map(r=>({n:R[r].t,v:AN.map(an=>sm(r,sel(r,an)).eff)})))}</div>
@@ -1112,15 +1147,21 @@ function demoOn(){
 let ME=null,SINCE=0,tm=null;
 async function sync(){
  if(demo||!ME)return;
+ const wasLoading=DATA_LOADING,hadError=!!DATA_LOAD_ERROR;
  try{const j=await api("GET","data?since="+SINCE);SINCE=j.now;let ch=0;
   j.ief.forEach(x=>{ch=1;if(x.deleted)delete D[x.id];else D[x.id]=x});
   j.etab.forEach(x=>{ch=1;if(x.deleted)delete Eo[x.id];else Eo[x.id]=x});
   j.cal.forEach(x=>{ch=1;CAL[x.id]=x});
   (j.dipeSyntheses||[]).forEach(x=>{ch=1;DIPE_SYN[x.id]=x});
+  DATA_LOADING=false;DATA_LOAD_ERROR="";
   if(!DIPE_LOADED)DIPE_ERR="";
   DIPE_LOADED=true;
   if((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))loadUsers();
-  if(ch&&!document.activeElement?.closest("form"))render()}catch(e){if(!DIPE_LOADED){DIPE_ERR="Impossible de charger les données de synthèse : "+e.message;if(view=="dipe-report")render()}}
+  if((ch||wasLoading||hadError)&&!document.activeElement?.closest("form"))render()}catch(e){
+  DATA_LOADING=false;DATA_LOAD_ERROR="Impossible de charger les données. Une nouvelle tentative sera effectuée automatiquement.";
+  if(!DIPE_LOADED)DIPE_ERR="Impossible de charger les données de synthèse : "+e.message;
+  if(ME&&["home","pil","dipe-report"].includes(view)&&!document.activeElement?.closest("form"))render();
+ }
 }
 async function loadUsers(){
  if(!ADM()&&pt()!="i")return;
@@ -1128,8 +1169,8 @@ async function loadUsers(){
  catch(e){USERS={};USER_ERR="Impossible de charger les utilisateurs de votre IEF."}
  if(((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))&&!document.activeElement?.closest("form"))render();
 }
-function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};PERIODIC_IEF=allData()?(F.ief||IEF[0]):own()?ownIef():"";PERIODIC_TYPES=[];PERIODIC_STATUS={};PERIODIC_PERIOD="";PERIODIC_LOADING=false;PERIODIC_ERROR="";PERIODIC_TYPE_MSG="";PERIODIC_BUSY.clear();PERIODIC_LOAD_ID++;view="home";demo=false;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;DIPE_MSG="";DIPE_ERR="";QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();loadPeriodicPieces();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
-function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";PERIODIC_TYPES=[];PERIODIC_STATUS={};PERIODIC_PERIOD="";PERIODIC_LOADING=false;PERIODIC_ERROR="";PERIODIC_TYPE_MSG="";PERIODIC_BUSY.clear();PERIODIC_LOAD_ID++;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
+function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};PERIODIC_IEF=allData()?(F.ief||IEF[0]):own()?ownIef():"";PERIODIC_TYPES=[];PERIODIC_STATUS={};PERIODIC_PERIOD="";PERIODIC_LOADING=false;PERIODIC_ERROR="";PERIODIC_TYPE_MSG="";PERIODIC_BUSY.clear();PERIODIC_LOAD_ID++;view="home";demo=false;DATA_LOADING=true;DATA_LOAD_ERROR="";D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;DIPE_MSG="";DIPE_ERR="";QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();loadPeriodicPieces();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
+function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";DATA_LOADING=false;DATA_LOAD_ERROR="";PERIODIC_TYPES=[];PERIODIC_STATUS={};PERIODIC_PERIOD="";PERIODIC_LOADING=false;PERIODIC_ERROR="";PERIODIC_TYPE_MSG="";PERIODIC_BUSY.clear();PERIODIC_LOAD_ID++;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
 async function logout(){try{await api("POST","logout")}catch(e){}showLogin()}
 $("#lf").onsubmit=async e=>{e.preventDefault();$("#lmsg").textContent="";try{start(await api("POST","login",{email:$("#le").value.trim(),password:$("#lp").value}));$("#lp").value=""}catch(err){$("#lmsg").textContent=err.message}};
 api("GET","me").then(start).catch(showLogin);
