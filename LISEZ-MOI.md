@@ -54,7 +54,7 @@ git remote add origin https://github.com/VOTRE-COMPTE/ia-dakar-pilotage.git && g
 5. Nom de domaine personnalisé : onglet **Custom domains** du projet.
 
 ## 6. Profils et droits (gérés par l'administrateur)
-Tuile **Administration** de l'accueil : l'administrateur crée les comptes, **fixe les mots de passe** (aucun utilisateur ne peut s'inscrire ni créer de compte), attribue le profil, désactive, réactive ou supprime un compte.
+Tuile **Administration** de l'accueil : l'administrateur crée les comptes avec prénom, nom, e-mail, IEF de rattachement, téléphone et mot de passe (8 caractères minimum), puis attribue le profil. L'IEF est obligatoire pour tous les comptes ; pour les profils d'inspecteur et d'agent, elle doit correspondre au profil. L'administrateur peut aussi désactiver, réactiver ou supprimer un compte. Aucun utilisateur ne peut s'inscrire ni créer de compte.
 
 | Profil | Rôle | Droits |
 |---|---|---|

@@ -59,11 +59,14 @@ async function putFiche(db, u, id, b) {
 
 async function users(db, u, m, b, body) {
   if (!adm(u)) return E(403, "Réservé à l'administrateur");
-  if (!b && m === "GET") { const { results } = await db.prepare("SELECT id, email, profil, actif FROM users ORDER BY email").all(); return J({ users: results.map(x => ({ ...x, actif: !!x.actif })) }); }
+  if (!b && m === "GET") { const { results } = await db.prepare("SELECT id, email, prenom, nom, ief, telephone, profil, actif FROM users ORDER BY email").all(); return J({ users: results.map(x => ({ ...x, actif: !!x.actif })) }); }
   if (!b && m === "POST") {
+    const prenom = String(body.prenom || "").trim(), nom = String(body.nom || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
-    if (!/^\S+@\S+\.\S+$/.test(email) || String(body.password || "").length < 8 || !okProfil(body.profil)) return E(400, "E-mail, mot de passe (8 caractères min.) ou profil invalide");
-    try { await db.prepare("INSERT INTO users(email, profil, hash, actif, created) VALUES(?, ?, ?, 1, ?)").bind(email, body.profil, await hashPw(String(body.password)), now()).run(); }
+    const ief = String(body.ief || ""), telephone = String(body.telephone || "").trim(), phoneDigits = telephone.replace(/\D/g, "");
+    const profil = String(body.profil || "");
+    if (!prenom || prenom.length > 80 || !nom || nom.length > 80 || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254 || !C.IEF.includes(ief) || telephone.length > 24 || !/^\+?[\d ().-]+$/.test(telephone) || phoneDigits.length < 7 || phoneDigits.length > 15 || String(body.password || "").length < 8 || !okProfil(profil) || (/^[ia]:/.test(profil) && profil.slice(2) !== ief)) return E(400, "Prénom, nom, e-mail, téléphone et IEF valides requis ; mot de passe de 8 caractères minimum et profil cohérent avec l’IEF.");
+    try { await db.prepare("INSERT INTO users(email, prenom, nom, ief, telephone, profil, hash, actif, created) VALUES(?, ?, ?, ?, ?, ?, ?, 1, ?)").bind(email, prenom, nom, ief, telephone, profil, await hashPw(String(body.password)), now()).run(); }
     catch (e) { return E(409, "Adresse déjà utilisée"); }
     return J({ ok: 1 });
   }
@@ -72,9 +75,12 @@ async function users(db, u, m, b, body) {
   if (m === "PATCH") {
     if (self && (body.profil !== undefined || body.actif !== undefined)) return E(403, "Vous ne pouvez pas modifier votre propre profil ni votre statut");
     if (body.profil !== undefined && !okProfil(body.profil)) return E(400, "Profil invalide");
+    if (body.ief !== undefined && !C.IEF.includes(body.ief)) return E(400, "IEF invalide");
+    if (body.profil !== undefined && /^[ia]:/.test(body.profil) && body.profil.slice(2) !== body.ief) return E(400, "Le profil et l’IEF rattachée doivent correspondre");
     if (body.password !== undefined && String(body.password).length < 8) return E(400, "Mot de passe : 8 caractères minimum");
     const st = [];
     if (body.profil !== undefined) st.push(db.prepare("UPDATE users SET profil = ? WHERE id = ?").bind(body.profil, id));
+    if (body.ief !== undefined) st.push(db.prepare("UPDATE users SET ief = ? WHERE id = ?").bind(body.ief, id));
     if (body.actif !== undefined) st.push(db.prepare("UPDATE users SET actif = ? WHERE id = ?").bind(body.actif ? 1 : 0, id));
     if (body.password !== undefined) st.push(db.prepare("UPDATE users SET hash = ? WHERE id = ?").bind(await hashPw(String(body.password)), id));
     if (body.actif === false || (body.password !== undefined && !self)) st.push(db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id));
