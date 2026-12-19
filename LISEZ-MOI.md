@@ -61,7 +61,7 @@ Tuile **Administration** de l'accueil : l'administrateur crée les comptes avec 
 | `admin` | Administrateur | Tous les droits + gestion des comptes |
 | `ia` | Inspection d'Académie | Tous les droits sur les données, toutes rubriques et IEF ; pas de gestion des comptes |
 | `pl` | Planificateur | Consultation de tout, pilotage et calendrier de collecte |
-| `i:<IEF>` | Inspecteur de l'IEF | Saisie, **validation**, suppression, registre des établissements de son IEF |
+| `i:<IEF>` | Inspecteur de l'IEF | Saisie, **validation**, suppression, registre des établissements et consultation des utilisateurs rattachés à son IEF |
 | `a:<IEF>` | Agent de l'IEF | Saisie et modification (fiches non validées) pour son IEF |
 | `b:<rubrique>` | Chargé de bureau | Saisie, validation, suppression, registre de sa rubrique, pour toutes les IEF |
 

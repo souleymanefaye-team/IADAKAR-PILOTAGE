@@ -58,8 +58,16 @@ async function putFiche(db, u, id, b) {
 }
 
 async function users(db, u, m, b, body) {
+  if (!b && m === "GET") {
+    const fields = "id, email, prenom, nom, ief, telephone, profil, actif";
+    let query;
+    if (adm(u)) query = db.prepare(`SELECT ${fields} FROM users ORDER BY email`);
+    else if (u.profil.startsWith("i:") && C.IEF.includes(u.profil.slice(2))) query = db.prepare(`SELECT ${fields} FROM users WHERE ief = ? ORDER BY email`).bind(u.profil.slice(2));
+    else return E(403, "Liste réservée à l’administrateur ou à l’inspecteur de l’IEF");
+    const { results } = await query.all();
+    return J({ users: results.map(x => ({ ...x, actif: !!x.actif })) });
+  }
   if (!adm(u)) return E(403, "Réservé à l'administrateur");
-  if (!b && m === "GET") { const { results } = await db.prepare("SELECT id, email, prenom, nom, ief, telephone, profil, actif FROM users ORDER BY email").all(); return J({ users: results.map(x => ({ ...x, actif: !!x.actif })) }); }
   if (!b && m === "POST") {
     const prenom = String(body.prenom || "").trim(), nom = String(body.nom || "").trim();
     const email = String(body.email || "").trim().toLowerCase();

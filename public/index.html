@@ -227,7 +227,7 @@ const $=s=>document.querySelector(s);
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let D={},DB=null,demo=false,view="home",P="dir",F={an:CUR,ief:"",com:""};
-let Eo={},V=false,CAL={},USERS={},ADMMSG="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff";
+let Eo={},V=false,CAL={},USERS={},ADMMSG="",USER_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff";
 const pt=()=>P.split(":")[0],pv=()=>P.slice(2);
 const own=()=>pt()=="i"||pt()=="a",ADM=()=>P=="admin";
 const allData=()=>P=="admin"||P=="ia";
@@ -270,6 +270,7 @@ function menu(){
  <button type="button" class="nav-link${view=="analysis"?" on":""}"${view=="analysis"?' aria-current="page"':""} onclick="go('analysis')">Analyses</button>
  <button type="button" class="nav-link${view=="quality"?" on":""}"${view=="quality"?' aria-current="page"':""} onclick="go('quality')">Qualité</button>
  ${canImportAny()?`<button type="button" class="nav-link${view=="import"?" on":""}"${view=="import"?' aria-current="page"':""} onclick="go('import')">Importer</button>`:""}
+ ${pt()=="i"?`<button type="button" class="nav-link${view=="users"?" on":""}"${view=="users"?' aria-current="page"':""} onclick="go('users')">Utilisateurs IEF</button>`:""}
  ${ADM()?`<button type="button" class="nav-link${view=="adm"?" on":""}"${view=="adm"?' aria-current="page"':""} onclick="go('adm')">Administration</button>`:""}
  </nav>
  <div class="account-area"><span class="account-avatar" aria-hidden="true">${esc((USER.trim()[0]||"U").toUpperCase())}</span><span class="account-copy"><strong>${esc(USER)}</strong><small>${esc(lab(P))}${demo?" · Démonstration":""}</small></span><button class="btn" type="button" onclick="logout()">Déconnexion</button></div>
@@ -318,7 +319,7 @@ function home(a){
  <div class="tg">${T.map(([t,s,v,gv,vis,c])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" style="color:${COL[c%4]}" onclick="go('${gv}')"><div class="th">${vis}</div><div class="tv">${v}</div><div class="tt">${t}</div><div class="ts">${s}</div></div>`).join("")}</div></div>
  <div class="row" style="margin-top:16px"><button class="btn s" onclick="demoOn()">${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
 }
-function render(){const a=$("#app");if(view=="home")return home(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="quality")return quality(a);if(view=="analysis")return analysis(a);if(view=="import")return importView(a);return rub(a,view)}
+function render(){const a=$("#app");if(view=="home")return home(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="users")return teamUsers(a);if(view=="quality")return quality(a);if(view=="analysis")return analysis(a);if(view=="import")return importView(a);return rub(a,view)}
 function delta(v,p,inv){if(!isFinite(v)||!isFinite(p)||!p)return"";const d=v-p,g=d>0!=!!inv;return` <span class="${d==0?"":g?"up":"dn"}">${d>0?"▲":d<0?"▼":"="} ${fx(Math.abs(d))}</span>`}
 function dataQualityIssues(r,x){
  const issues=[];
@@ -404,6 +405,11 @@ function adm(a){
  a.innerHTML=`<h1>Administration</h1><p class="sub">Création des comptes, mots de passe et droits. L’administrateur et l’Inspection d’Académie ont tous les droits sur les données ; seul l’administrateur gère les comptes.</p>
  <div class="card"><h2>Créer un compte</h2><form onsubmit="return addUser(event)"><div><label>Prénom</label><input name="prenom" autocomplete="given-name" maxlength="80" required></div><div><label>Nom</label><input name="nom" autocomplete="family-name" maxlength="80" required></div><div><label>Adresse e-mail</label><input name="em" type="email" autocomplete="email" maxlength="254" required></div><div><label>IEF rattachée</label><select name="ief" required onchange="syncAccountIef(this)"><option value="" disabled selected>Choisir une IEF</option>${IEF.map(i=>`<option value="${esc(i)}">${esc(i)}</option>`).join("")}</select></div><div><label>Numéro de téléphone</label><input name="telephone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+221 77 123 45 67" required></div><div><label>Mot de passe (8 caractères min.)</label><input name="pw" type="password" autocomplete="new-password" minlength="8" required></div><div><label>Profil (droits)</label><select name="pf" required onchange="syncAccountIef(this)">${opts("")}</select></div><button class="btn" type="submit">Créer</button></form><div class="note">${esc(ADMMSG)}</div></div>
  <div class="card tw"><h2>Comptes (${L.length})</h2><table><thead><tr><th>Nom complet</th><th>E-mail</th><th>Téléphone</th><th>IEF rattachée</th><th>Profil</th><th>Statut</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc([u.prenom,u.nom].filter(Boolean).join(" ")||"—")}</td><td>${esc(u.email)}</td><td>${esc(u.telephone||"—")}</td><td>${esc(u.ief||"—")}</td><td><select style="width:auto" ${u.id==ME.id?"disabled":""} onchange="setProf(${u.id},this.value)">${opts(u.profil)}</select></td><td class="${u.actif?"ok":"no"}">${u.actif?"Actif":"Désactivé"}</td><td><a class="l" onclick="setPw(${u.id})">définir le mot de passe</a>${u.id==ME.id?"(vous)":`<a class="l" onclick="patchUser(${u.id},{actif:${!u.actif}},'${u.actif?"Compte désactivé.":"Compte réactivé."}')">${u.actif?"désactiver":"réactiver"}</a><a class="l no" data-e="${esc(u.email)}" onclick="delUser(${u.id},this.dataset.e)">supprimer</a>`}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function teamUsers(a){
+ if(pt()!="i"){go("home");return}
+ const ief=pv(),L=Object.values(USERS).filter(u=>u.ief===ief).sort((x,y)=>String(x.email).localeCompare(String(y.email)));
+ a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Équipe · consultation</p><h1>Utilisateurs de ${esc(ief)}</h1><p class="sub">Comptes rattachés à votre IEF. Cette liste est en lecture seule ; la gestion des comptes reste réservée à l’administrateur.</p></div></div>${USER_ERR?`<p class="no" role="alert">${esc(USER_ERR)}</p>`:L.length?`<div class="card tw"><table><thead><tr><th>Nom complet</th><th>E-mail</th><th>Téléphone</th><th>IEF rattachée</th><th>Profil</th><th>Statut</th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc([u.prenom,u.nom].filter(Boolean).join(" ")||"—")}</td><td>${esc(u.email)}</td><td>${esc(u.telephone||"—")}</td><td>${esc(u.ief)}</td><td>${esc(lab(u.profil))}</td><td class="${u.actif?"ok":"no"}">${u.actif?"Actif":"Désactivé"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="card"><p>Aucun utilisateur n’est rattaché à cette IEF.</p></div>'}`;
 }
 async function addUser(e){
  e.preventDefault();const f=e.target;
@@ -598,12 +604,17 @@ async function sync(){
   j.ief.forEach(x=>{ch=1;if(x.deleted)delete D[x.id];else D[x.id]=x});
   j.etab.forEach(x=>{ch=1;if(x.deleted)delete Eo[x.id];else Eo[x.id]=x});
   j.cal.forEach(x=>{ch=1;CAL[x.id]=x});
-  if(ADM()&&view=="adm")loadUsers();
+  if((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))loadUsers();
   if(ch&&(!document.activeElement||!document.activeElement.closest("#fm")))render()}catch(e){}
 }
-async function loadUsers(){try{const j=await api("GET","users");USERS=Object.fromEntries(j.users.map(u=>[u.id,u]));if(view=="adm")render()}catch(e){}}
-function start(m){ME=m;USER=m.email;P=m.profil;F={an:CUR,ief:own()?pv():"",com:""};view="home";demo=false;D={};Eo={};CAL={};USERS={};SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM())loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
-function showLogin(){clearInterval(tm);ME=null;USER="";D={};Eo={};CAL={};USERS={};delete document.body.dataset.in}
+async function loadUsers(){
+ if(!ADM()&&pt()!="i")return;
+ try{const j=await api("GET","users");USERS=Object.fromEntries(j.users.map(u=>[u.id,u]));USER_ERR=""}
+ catch(e){USERS={};USER_ERR="Impossible de charger les utilisateurs de votre IEF."}
+ if((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))render();
+}
+function start(m){ME=m;USER=m.email;P=m.profil;F={an:CUR,ief:own()?pv():"",com:""};view="home";demo=false;D={};Eo={};CAL={};USERS={};USER_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM()||pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
+function showLogin(){clearInterval(tm);ME=null;USER="";D={};Eo={};CAL={};USERS={};USER_ERR="";delete document.body.dataset.in}
 async function logout(){try{await api("POST","logout")}catch(e){}showLogin()}
 $("#lf").onsubmit=async e=>{e.preventDefault();$("#lmsg").textContent="";try{start(await api("POST","login",{email:$("#le").value.trim(),password:$("#lp").value}));$("#lp").value=""}catch(err){$("#lmsg").textContent=err.message}};
 api("GET","me").then(start).catch(showLogin);
