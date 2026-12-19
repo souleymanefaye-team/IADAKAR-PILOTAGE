@@ -59,13 +59,13 @@ Tuile **Administration** de l'accueil : l'administrateur crée les comptes, **fi
 | Profil | Rôle | Droits |
 |---|---|---|
 | `admin` | Administrateur | Tous les droits + gestion des comptes |
-| `ia` | Inspection d'Académie | Consultation de tout, pilotage, calendrier de collecte |
-| `pl` | Planificateur | Idem `ia` |
+| `ia` | Inspection d'Académie | Tous les droits sur les données, toutes rubriques et IEF ; pas de gestion des comptes |
+| `pl` | Planificateur | Consultation de tout, pilotage et calendrier de collecte |
 | `i:<IEF>` | Inspecteur de l'IEF | Saisie, **validation**, suppression, registre des établissements de son IEF |
 | `a:<IEF>` | Agent de l'IEF | Saisie et modification (fiches non validées) pour son IEF |
 | `b:<rubrique>` | Chargé de bureau | Saisie, validation, suppression, registre de sa rubrique, pour toutes les IEF |
 
-Circuit : l'agent saisit (« Saisi ») → l'inspecteur ou le chargé de bureau **valide** (« Validé », verrouillée pour les agents). L'administrateur ne peut pas modifier son propre profil ni sa propre activation (créer un second administrateur).
+Circuit : l'agent saisit (« Saisi ») → l'inspecteur de l'IEF, l'Inspection d'Académie ou le chargé de bureau **valide** (« Validé », verrouillée pour les agents). L'administrateur ne peut pas modifier son propre profil ni sa propre activation (créer un second administrateur).
 
 ### Collecte, qualité et analyse
 - **Importer** : les profils autorisés, y compris l'administrateur, peuvent charger un CSV (5 Mo maximum) pour une rubrique. Téléchargez le modèle, vérifiez l'aperçu, puis confirmez : les fiches sont ajoutées au statut « Saisi » ; les doublons, fiches existantes et données invalides sont écartés.

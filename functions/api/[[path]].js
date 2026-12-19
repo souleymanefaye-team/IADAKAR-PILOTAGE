@@ -6,8 +6,9 @@ const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, h
 const E = (s, m) => J({ error: m }, s);
 const now = () => Date.now(), RUB = Object.keys(C.F);
 const okProfil = p => ["admin", "ia", "pl"].includes(p) || (typeof p === "string" && ((p.startsWith("b:") && RUB.includes(p.slice(2))) || (/^[ia]:/.test(p) && C.IEF.includes(p.slice(2)))));
+const allData = u => u.profil === "admin" || u.profil === "ia";
 const adm = u => u.profil === "admin";
-const vr = (u, r, i) => adm(u) || u.profil === "i:" + i || u.profil === "b:" + r;        // valide, supprime, gère le registre
+const vr = (u, r, i) => allData(u) || u.profil === "i:" + i || u.profil === "b:" + r;
 const wr = (u, r, i) => vr(u, r, i) || u.profil === "a:" + i;                             // saisit
 const planif = u => ["admin", "ia", "pl"].includes(u.profil);
 const num = v => Number.isInteger(v) && v >= 0 && v <= 1e7;

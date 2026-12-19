@@ -230,12 +230,13 @@ let D={},DB=null,demo=false,view="home",P="dir",F={an:CUR,ief:"",com:""};
 let Eo={},V=false,CAL={},USERS={},ADMMSG="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff";
 const pt=()=>P.split(":")[0],pv=()=>P.slice(2);
 const own=()=>pt()=="i"||pt()=="a",ADM=()=>P=="admin";
+const allData=()=>P=="admin"||P=="ia";
 if(own()&&!GEO[pv()])P="dir";
 if(own())F.ief=pv();
-const can=(r,i)=>ADM()||(pt()=="b"?pv()==r:own()?pv()==i:false);
-const canV=(r,i)=>ADM()||(pt()=="b"?pv()==r:pt()=="i"?pv()==i:false);
-const canVany=r=>ADM()||(pt()=="b"?pv()==r:pt()=="i");
-const canAny=r=>ADM()||(pt()=="b"?pv()==r:own());
+const can=(r,i)=>allData()||(pt()=="b"?pv()==r:own()?pv()==i:false);
+const canV=(r,i)=>allData()||(pt()=="b"?pv()==r:pt()=="i"?pv()==i:false);
+const canVany=r=>allData()||(pt()=="b"?pv()==r:pt()=="i");
+const canAny=r=>allData()||(pt()=="b"?pv()==r:own());
 const canImportAny=()=>Object.keys(R).some(r=>canAny(r));
 const hs=s=>{let k=0;for(const ch of s)k=(k*31+ch.charCodeAt(0))|0;return (k>>>0).toString(36)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -395,7 +396,7 @@ function adm(a){
  if(!ADM()){go("home");return}
  const L=Object.values(USERS).sort((x,y)=>String(x.email).localeCompare(String(y.email)));
  const opts=s=>["admin","ia","pl",...IEF.map(i=>"i:"+i),...IEF.map(i=>"a:"+i),...Object.keys(R).map(r=>"b:"+r)].map(v=>`<option value="${esc(v)}"${v==s?" selected":""}>${esc(lab(v))}</option>`).join("");
- a.innerHTML=`<h1>Administration</h1><p class="sub">Création des comptes, mots de passe et droits. L’administrateur a tous les droits sur l’ensemble des données.</p>
+ a.innerHTML=`<h1>Administration</h1><p class="sub">Création des comptes, mots de passe et droits. L’administrateur et l’Inspection d’Académie ont tous les droits sur les données ; seul l’administrateur gère les comptes.</p>
  <div class="card"><h2>Créer un compte</h2><form onsubmit="return addUser(event)"><div><label>Adresse e-mail</label><input name="em" type="email" autocomplete="email" required></div><div><label>Mot de passe (8 caractères min.)</label><input name="pw" type="password" autocomplete="new-password" minlength="8" required></div><div><label>Profil (droits)</label><select name="pf">${opts("")}</select></div><button class="btn" type="submit">Créer</button></form><div class="note">${esc(ADMMSG)}</div></div>
  <div class="card tw"><h2>Comptes (${L.length})</h2><table><thead><tr><th>E-mail</th><th>Profil</th><th>Statut</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.email)}</td><td><select style="width:auto" ${u.id==ME.id?"disabled":""} onchange="setProf(${u.id},this.value)">${opts(u.profil)}</select></td><td class="${u.actif?"ok":"no"}">${u.actif?"Actif":"Désactivé"}</td><td><a class="l" onclick="setPw(${u.id})">définir le mot de passe</a>${u.id==ME.id?"(vous)":`<a class="l" onclick="patchUser(${u.id},{actif:${!u.actif}},'${u.actif?"Compte désactivé.":"Compte réactivé."}')">${u.actif?"désactiver":"réactiver"}</a><a class="l no" data-e="${esc(u.email)}" onclick="delUser(${u.id},this.dataset.e)">supprimer</a>`}</td></tr>`).join("")}</tbody></table></div>`;
 }
