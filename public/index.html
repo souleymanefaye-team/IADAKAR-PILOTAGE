@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Plateforme de pilotage et suivi – Académie de Dakar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6f5;--sf:#fff;--tx:#14231c;--mu:#5d6d65;--bd:#dbe3df;--pr:#0f6b45;--pc:#fff;--ac:#c8921a;--ok:#0f6b45;--no:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1713;--sf:#18231d;--tx:#e8f0ec;--mu:#93a69c;--bd:#2a3a32;--pr:#3fb27f;--pc:#06140d;--ac:#e0aa3a;--ok:#3fb27f;--no:#ef6b62}}
+:root[data-theme=dark]{--bg:#0f1713;--sf:#18231d;--tx:#e8f0ec;--mu:#93a69c;--bd:#2a3a32;--pr:#3fb27f;--pc:#06140d;--ac:#e0aa3a;--ok:#3fb27f;--no:#ef6b62}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh}
+nav{width:250px;background:var(--sf);border-right:1px solid var(--bd);padding:18px 12px;flex-shrink:0}
+.brand{padding:4px 10px 12px;border-bottom:1px solid var(--bd);margin-bottom:8px}
+.brand b{display:block;font-size:16px;color:var(--pr)}.brand span,.note{font-size:12px;color:var(--mu)}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer;margin-bottom:2px}
+nav button:hover{background:var(--bg)}nav button.on{background:var(--pr);color:var(--pc);font-weight:600}
+nav .sep{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);padding:12px 12px 4px}
+nav select{margin:0 0 6px}
+main{flex:1;padding:24px 28px;min-width:0;max-width:1150px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid .card{margin:0}.card h3{margin:0 0 4px;font-size:13px;color:var(--mu);font-weight:600}
+.big{font-size:26px;font-weight:700}.sm{font-size:12px;color:var(--mu)}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--pr)}.bar.g i{background:var(--ac)}
+form,.fb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.fb{margin-bottom:16px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.btn{background:var(--pr);color:var(--pc);border:0;padding:10px 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn.s{background:none;color:var(--pr);border:1px solid var(--pr)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--no)}.up{color:var(--ok)}.dn{color:var(--no)}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bg);border:1px solid var(--bd)}
+a.l{cursor:pointer;color:var(--pr);margin-right:8px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+#msg{color:var(--ok);min-height:20px;font-size:13px;margin-top:8px}
+.bw{background:var(--sf);border:2px solid var(--pr);border-radius:14px;padding:0 18px 22px;overflow:hidden}
+.tabs{display:flex;gap:6px;margin:0 -18px 16px;padding:10px 18px 0;background:var(--bg);flex-wrap:wrap}
+.tab{padding:8px 18px;border-radius:10px 10px 0 0;background:var(--bd);font-size:13px;cursor:pointer;color:var(--mu)}.tab.on{background:var(--pr);color:var(--pc);font-weight:600}
+.tb{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-bottom:22px}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{border:2px solid var(--pr);border-radius:14px;padding:14px;cursor:pointer;background:var(--bg);transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.th{height:64px;display:flex;align-items:center;justify-content:center;background:var(--sf);border-radius:8px;margin-bottom:10px;padding:6px}.sp{width:100%;height:100%}
+.tv{font-size:24px;font-weight:700;color:var(--tx)}.tt{font-weight:600;color:var(--tx)}.ts{font-size:12px;color:var(--mu)}
+textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+@media(max-width:1000px){.tg{grid-template-columns:repeat(2,1fr)}.tb{grid-template-columns:1fr}}
+@media(max-width:420px){.tg{grid-template-columns:1fr}}
+body{flex-direction:column}main{width:100%;max-width:1150px;margin:0 auto}header{width:100%}
+.rep{text-align:center;padding:14px 16px 10px;background:var(--sf);border-bottom:1px solid var(--bd);line-height:1.4}
+.rep b{display:block;letter-spacing:.08em}.r1{font-size:15px}.r2{font-size:13px;color:var(--mu)}.r3{font-size:13px;color:var(--pr)}
+.strip{background:var(--pr);color:var(--pc);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px 24px}
+.strip h2{margin:0;font-size:17px;color:inherit;letter-spacing:.02em}
+.strip select{width:auto;max-width:230px;background:var(--sf)}.strip .btn{background:var(--pc);color:var(--pr)}.strip .note{color:inherit;opacity:.85}
+@media(max-width:760px){body{flex-direction:column}nav{width:100%;padding:8px;border-right:0;border-bottom:1px solid var(--bd)}nav .menu{display:flex;overflow-x:auto;gap:4px}.brand,nav .sep{display:none}nav button{width:auto;white-space:nowrap;margin:0}main{padding:16px}}
+body:not([data-in]) #hd,body:not([data-in]) #app{display:none}body[data-in] #login{display:none}
+</style>
+</head>
+<body>
+<div id="login"><div class="rep"><b class="r1">RÉPUBLIQUE DU SÉNÉGAL</b><b class="r2">MINISTÈRE DE L’ÉDUCATION NATIONALE</b><b class="r3">INSPECTION D’ACADÉMIE DE DAKAR</b></div><div class="strip"><h2>Plateforme de pilotage et suivi</h2></div>
+<div class="card" style="max-width:380px;margin:30px auto"><h2>Connexion</h2><form id="lf" style="grid-template-columns:1fr"><div><label>Adresse e-mail</label><input id="le" type="email" required autocomplete="username"></div><div><label>Mot de passe</label><input id="lp" type="password" required autocomplete="current-password"></div><button class="btn">Se connecter</button></form><p class="note">Le compte et le mot de passe sont fournis par l’administrateur. Mot de passe oublié : contactez-le.</p><div class="no" id="lmsg"></div></div></div>
+<header id="hd"></header>
+<main id="app"></main>
+<script>
+const AN=["2024-2025","2025-2026","2026-2027"],CUR=AN[2];
+const GEO={"Dakar-Plateau":["Plateau","Gorée","Médina","Fann-Point E-Amitié"],"Grand Dakar":["Grand Dakar","Biscuiterie","HLM","Dieuppeul-Derklé","Hann Bel-Air"],"Parcelles Assainies":["Parcelles Assainies","Cambérène","Patte d’Oie","Grand Yoff"],"Almadies":["Ngor","Ouakam","Yoff","Mermoz-Sacré-Cœur"]};
+const IEF=Object.keys(GEO);
+// champ: [clé, libellé, compte dans l’effectif(1), base démo, clé de référence, [min,max]]
+const R={
+dipe:{t:"DIPE",d:"Développement intégré de la petite enfance",f:[["sp","Structures publiques",0,3],["spv","Structures privées / communautaires",0,4],["g","Enfants garçons",1,400],["f","Enfants filles",1,420],["ed","Éducateurs",0,25],["edf","Éducateurs formés",0,0,"ed",[.55,.95]],["pop","Population 3-5 ans",0,1500]],
+ i:[["Taux brut de préscolarisation (%)",s=>s.eff/s.pop*100],["Enfants par éducateur",s=>s.eff/s.ed],["% d’éducateurs formés",s=>s.edf/s.ed*100],["Indice de parité F/G",s=>s.f/s.g,2]]},
+elem:{t:"Élémentaire",u:"École",d:"Enseignement élémentaire (collecte par école)",f:[["cl","Classes",0,12],["g","Élèves garçons",1,280],["f","Élèves filles",1,300],["ens","Enseignants",0,14],["ensq","Enseignants qualifiés",0,0,"ens",[.6,.95]],["red","Redoublants",0,0,"g",[.05,.12]],["ab","Abandons",0,0,"g",[.02,.05]],["cand","Candidats au CFEE",0,40],["adm","Admis au CFEE",0,0,"cand",[.6,.95]]],
+ i:[["Élèves par classe",s=>s.eff/s.cl],["Élèves par enseignant",s=>s.eff/s.ens],["% d’enseignants qualifiés",s=>s.ensq/s.ens*100],["Taux de redoublement (%)",s=>s.red/s.eff*100],["Taux d’abandon (%)",s=>s.ab/s.eff*100],["Réussite au CFEE (%)",s=>s.adm/s.cand*100],["Indice de parité F/G",s=>s.f/s.g,2]]},
+cf:{t:"Cycle fondamental",u:"Collège",d:"Cycle fondamental / moyen (collecte par collège)",f:[["cl","Classes",0,20],["g","Élèves garçons",1,500],["f","Élèves filles",1,550],["ens","Enseignants",0,35],["ensq","Enseignants qualifiés",0,0,"ens",[.6,.95]],["red","Redoublants",0,0,"g",[.08,.2]],["ab","Abandons",0,0,"g",[.04,.1]],["cand","Candidats au BFEM",0,120],["adm","Admis au BFEM",0,0,"cand",[.45,.85]]],
+ i:[["Élèves par classe",s=>s.eff/s.cl],["Élèves par enseignant",s=>s.eff/s.ens],["% d’enseignants qualifiés",s=>s.ensq/s.ens*100],["Taux de redoublement (%)",s=>s.red/s.eff*100],["Taux d’abandon (%)",s=>s.ab/s.eff*100],["Réussite au BFEM (%)",s=>s.adm/s.cand*100],["Indice de parité F/G",s=>s.f/s.g,2]]},
+sec:{t:"Secondaire",u:"Lycée",d:"Moyen secondaire (collecte par lycée)",f:[["cl","Classes",0,25],["g","Élèves garçons",1,600],["f","Élèves filles",1,700],["ens","Enseignants",0,45],["ensq","Enseignants qualifiés",0,0,"ens",[.6,.95]],["red","Redoublants",0,0,"g",[.06,.15]],["ab","Abandons",0,0,"g",[.02,.06]],["cand","Candidats au baccalauréat",0,200],["adm","Admis au baccalauréat",0,0,"cand",[.4,.8]]],
+ i:[["Élèves par classe",s=>s.eff/s.cl],["Élèves par enseignant",s=>s.eff/s.ens],["% d’enseignants qualifiés",s=>s.ensq/s.ens*100],["Taux de redoublement (%)",s=>s.red/s.eff*100],["Taux d’abandon (%)",s=>s.ab/s.eff*100],["Réussite au baccalauréat (%)",s=>s.adm/s.cand*100],["Indice de parité F/G",s=>s.f/s.g,2]]},
+daara:{t:"Daara / EBJA",d:"Daaras modernes et éducation de base des jeunes et adultes",f:[["dm","Daaras modernes",0,6],["ce","Centres EBJA",0,5],["g","Apprenants hommes",1,300],["f","Apprenants femmes",1,520],["fac","Facilitateurs",0,30],["facf","Facilitateurs formés",0,0,"fac",[.5,.9]],["cert","Apprenants ayant validé",0,0,"f",[.8,1.3]]],
+ i:[["Apprenants par facilitateur",s=>s.eff/s.fac],["% de facilitateurs formés",s=>s.facf/s.fac*100],["Taux de validation (%)",s=>s.cert/s.eff*100],["Indice de parité F/H",s=>s.f/s.g,2]]}
+};
+const $=s=>document.querySelector(s);
+const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let D={},DB=null,demo=false,view="home",P="dir",F={an:CUR,ief:"",com:""};
+let Eo={},V=false,CAL={},USERS={},ADMMSG="";
+const pt=()=>P.split(":")[0],pv=()=>P.slice(2);
+const own=()=>pt()=="i"||pt()=="a",ADM=()=>P=="admin";
+if(own()&&!GEO[pv()])P="dir";
+if(own())F.ief=pv();
+const can=(r,i)=>ADM()||pt()=="b"?pv()==r:own()?pv()==i:false;
+const canV=(r,i)=>ADM()||pt()=="b"?pv()==r:pt()=="i"?pv()==i:false;
+const canVany=r=>ADM()||pt()=="b"?pv()==r:pt()=="i";
+const canAny=r=>ADM()||pt()=="b"?pv()==r:own();
+const hs=s=>{let k=0;for(const ch of s)k=(k*31+ch.charCodeAt(0))|0;return (k>>>0).toString(36)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const etId=(r,i,nom)=>[r,IEF.indexOf(i),hs(nom)].join("_");
+const key=(r,an,i,c)=>R[r].u?[r,an,IEF.indexOf(i),hs(c)].join("_"):[r,an,IEF.indexOf(i),GEO[i].indexOf(c)].join("_");
+const units=(r,i)=>R[r].u?Object.values(Eo).filter(e=>e.r==r&&e.ief==i).map(e=>e.nom).sort((a,b)=>a.localeCompare(b,"fr")):GEO[i]||[];
+const fx=(v,d=1)=>isFinite(v)?(+v).toFixed(d).replace(".",","):"–";
+const n=v=>(+v||0).toLocaleString("fr-FR");
+const scope=r=>{const o=[];IEF.forEach(i=>{if(F.ief&&F.ief!=i)return;units(r,i).forEach(c=>{if(F.com&&view==r&&F.com!=c)return;o.push([i,c])})});return o};
+const sel=(r,an)=>Object.values(D).filter(x=>GEO[x.ief]&&x.r==r&&x.an==an&&(!V||x.st=="valide")&&(!F.ief||x.ief==F.ief)&&(!F.com||x.com==F.com));
+function sm(r,L){const s={};R[r].f.forEach(f=>s[f[0]]=0);L.forEach(x=>R[r].f.forEach(f=>s[f[0]]+=+x[f[0]]||0));s.eff=s.g+s.f;return s}
+const prev=()=>AN[AN.indexOf(F.an)-1];
+const lab=p=>p=="admin"?"Administrateur":p=="ia"||p=="dir"?"Inspection d’Académie":p=="pl"?"Planificateur":p[0]=="b"?"Chargé de bureau "+(R[p.slice(2)]||{t:p.slice(2)}).t:p[0]=="a"?"Agent IEF "+p.slice(2):"Inspecteur IEF "+p.slice(2);
+let USER="";
+function menu(){
+ $("#hd").innerHTML=`<div class="rep"><b class="r1">RÉPUBLIQUE DU SÉNÉGAL</b><b class="r2">MINISTÈRE DE L’ÉDUCATION NATIONALE</b><b class="r3">INSPECTION D’ACADÉMIE DE DAKAR</b></div>
+ <div class="strip"><h2>Plateforme de pilotage et suivi</h2><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${view!="home"?`<button class="btn" onclick="go('home')">← Accueil</button>`:""}<span class="note">${esc(USER)} · ${lab(P)}${demo?" · démonstration":""}</span><button class="btn" onclick="logout()">Déconnexion</button></div></div>`;
+}
+function go(v){view=v;F.com="";menu();render();scrollTo(0,0)}
+function sf(k,v){F[k]=v;if(k=="ief")F.com="";render()}
+function bar(){
+ const r=R[view],u=r?r.u||"Commune":"",L=r?[...new Set((F.ief?[F.ief]:IEF).flatMap(i=>units(view,i)))]:[];
+ return `<div class="fb"><div><label>Année scolaire</label><select onchange="sf('an',this.value)">${AN.map(a=>`<option${a==F.an?" selected":""}>${a}</option>`).join("")}</select></div>
+ <div><label>IEF</label><select ${own()?"disabled":""} onchange="sf('ief',this.value)"><option value="">Toutes</option>${IEF.map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select></div>
+ <div><label>Données</label><select onchange="V=this.value=='1';render()"><option value="0">Toutes les fiches</option><option value="1"${V?" selected":""}>Validées uniquement</option></select></div>
+ ${r?`<div><label>${u}</label><select onchange="sf('com',this.value)"><option value="">— Tous —</option>${L.map(c=>`<option value="${esc(c)}"${c==F.com?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`:""}</div>`;
+}
+const COL=["var(--pr)","var(--ac)","#3b7dd8","#b3498f"];
+function chart(ser){
+ const W=620,H=210,p=36,mx=Math.max(1,...ser.flatMap(s=>s.v)),x=k=>p+k*(W-2*p)/(AN.length-1),y=v=>H-p-v/mx*(H-2*p);
+ let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Évolution">`;
+ [0,.5,1].forEach(t=>o+=`<line x1="${p}" x2="${W-p}" y1="${y(mx*t)}" y2="${y(mx*t)}" stroke="var(--bd)"/><text x="${p-6}" y="${y(mx*t)+4}" text-anchor="end" font-size="10" fill="var(--mu)">${n(Math.round(mx*t))}</text>`);
+ AN.forEach((a,k)=>o+=`<text x="${x(k)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--mu)">${a}</text>`);
+ ser.forEach((s,j)=>{o+=`<polyline fill="none" stroke="${COL[j]}" stroke-width="2.5" points="${s.v.map((v,k)=>x(k)+","+y(v)).join(" ")}"/>`+s.v.map((v,k)=>`<circle cx="${x(k)}" cy="${y(v)}" r="4" fill="${COL[j]}"><title>${s.n} ${AN[k]} : ${n(v)}</title></circle>`).join("")});
+ return o+`</svg><div class="lg">${ser.map((s,j)=>`<span><i style="background:${COL[j]}"></i>${s.n}</span>`).join("")}</div>`;
+}
+function spark(v){const mx=Math.max(1,...v),W=120,H=44,x=k=>8+k*(W-16)/2,y=t=>H-8-t/mx*(H-16);return `<svg viewBox="0 0 ${W} ${H}" class="sp"><polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${v.map((t,k)=>x(k)+","+y(t)).join(" ")}"/>${v.map((t,k)=>`<circle cx="${x(k)}" cy="${y(t)}" r="3.5" fill="currentColor"/>`).join("")}</svg>`}
+function flt(q){document.querySelectorAll(".tile").forEach(t=>t.style.display=t.dataset.q.includes(q.toLowerCase())?"":"none")}
+function home(a){
+ const ks=Object.keys(R),pa=prev(),S=r=>sm(r,sel(r,F.an));
+ const tr=AN.map(an=>ks.reduce((s,r)=>s+sm(r,sel(r,an)).eff,0)),tot=tr[AN.indexOf(F.an)],pr=pa?tr[AN.indexOf(pa)]:0;
+ const done=ks.reduce((s,r)=>s+scope(r).filter(([i,m])=>D[key(r,F.an,i,m)]).length,0),exp=ks.reduce((s,r)=>s+scope(r).length,0)||1;
+ const g=ks.reduce((s,r)=>s+S(r).g,0),f=ks.reduce((s,r)=>s+S(r).f,0),w=v=>`<div style="width:100%">${v}</div>`;
+ const T=[["Pilotage","Effectif total",n(tot),"pil",spark(tr),0],
+ ...ks.map((r,j)=>{const i=R[r].i[0];return[R[r].t,i[0],fx(i[1](S(r)),1),r,spark(AN.map(an=>sm(r,sel(r,an)).eff)),j+1]}),
+ ["Complétude","Fiches reçues",fx(done/exp*100,0)+"%","pil",w(`<div class="bar"><i style="width:${done/exp*100}%"></i></div>`),6],
+ ["Parité F/G","Indice global",fx(f/g,2),"pil",w(`<div class="bar"><i style="width:${g+f?g/(g+f)*100:0}%"></i></div><div class="bar g"><i style="width:${g+f?f/(g+f)*100:0}%"></i></div>`),7],...(ADM()?[["Administration","Comptes et profils","Gérer","adm",`<div style="font-size:34px">⚙️</div>`,3]]:[])];
+ const cs=F.ief?GEO[F.ief]:[...new Set(IEF.flatMap(i=>GEO[i]))];
+ a.innerHTML=`<h1>Tableau de bord</h1><p class="sub">Académie de Dakar · collecte et pilotage — choisissez une rubrique</p>
+ <div class="bw"><div class="tabs">${AN.map(x=>`<span class="tab${x==F.an?" on":""}" onclick="sf('an','${x}')">${x}</span>`).join("")}</div>
+ <div class="tb"><select ${own()?"disabled":""} onchange="sf('ief',this.value)"><option value="">Toutes les IEF</option>${IEF.map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select>
+ <select onchange="V=this.value=='1';render()"><option value="0">Toutes les fiches</option><option value="1"${V?" selected":""}>Validées uniquement</option></select>
+ <input placeholder="Rechercher une rubrique…" oninput="flt(this.value)"></div>
+ <div class="tg">${T.map(([t,s,v,gv,vis,c])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" style="color:${COL[c%4]}" onclick="go('${gv}')"><div class="th">${vis}</div><div class="tv">${v}</div><div class="tt">${t}</div><div class="ts">${s}</div></div>`).join("")}</div></div>
+ <div class="row" style="margin-top:16px"><button class="btn s" onclick="demoOn()">${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
+}
+function render(){const a=$("#app");view=="home"?home(a):view=="pil"?pil(a):view=="adm"?adm(a):rub(a,view)}
+function delta(v,p,inv){if(!isFinite(v)||!isFinite(p)||!p)return"";const d=v-p,g=d>0!=!!inv;return` <span class="${d==0?"":g?"up":"dn"}">${d>0?"▲":d<0?"▼":"="} ${fx(Math.abs(d))}</span>`}
+function rub(a,r){
+ const c=R[r],pa=prev(),s=sm(r,sel(r,F.an)),q=sm(r,sel(r,pa));
+ const ed=canAny(r),i0=own()?pv():(F.ief||IEF[0]);
+ a.innerHTML=`<h1>${c.t}</h1><p class="sub">${c.d} · collecte et indicateurs</p>${bar()}${calLine(r)}
+ <div class="grid"><div class="card"><h3>Effectif total</h3><div class="big">${n(s.eff)}</div><div class="sm">${pa?pa+" : "+n(q.eff):""}</div></div>
+ ${c.i.map(([l,f,d])=>{const v=f(s),p=f(q);return`<div class="card"><h3>${l}</h3><div class="big">${fx(v,d||1)}</div><div class="sm">${pa?pa+" : "+fx(p,d||1):""}${delta(v,p,/redoubl|abandon|par (classe|enseignant|éducateur|facilitateur)/i.test(l))}</div></div>`}).join("")}</div>
+ <div class="card"><h2>Évolution de l’effectif</h2>${chart([{n:"Effectif — "+(F.com||F.ief||"Académie"),v:AN.map(an=>sm(r,sel(r,an)).eff)}])}</div>
+ ${canVany(r)&&c.u?regCard(r):""}
+ ${ed?`<div class="card"><h2>Saisie des données</h2><form id="fm" onsubmit="return add(event,'${r}')"><div><label>Année</label><select name="an">${AN.map(a=>`<option${a==F.an?" selected":""}>${a}</option>`).join("")}</select></div>
+ <div><label>IEF</label><select name="ief" onchange="fc(this.form,'${r}')">${(own()?[pv()]:IEF).map(i=>`<option${i==i0?" selected":""}>${i}</option>`).join("")}</select></div>
+ <div><label>${c.u||"Commune"}</label><select name="com">${units(r,i0).map(x=>`<option${x==F.com?" selected":""}>${esc(x)}</option>`).join("")}</select></div>
+ ${c.f.map(f=>`<div><label>${f[1]}</label><input type="number" min="0" name="${f[0]}" required></div>`).join("")}<button class="btn">Enregistrer</button></form><div id="msg"></div></div>`:`<p class="note">Profil en consultation : la saisie est réservée aux IEF et aux bureaux concernés.</p>`}
+ <div class="row"><button class="btn s" onclick="csv('${r}')">Exporter en CSV</button></div>
+ <div class="card tw"><table><thead><tr><th>IEF</th><th>${c.u||"Commune"}</th>${c.f.map(f=>`<th>${f[1]}</th>`).join("")}<th>Effectif</th><th>Statut</th><th></th></tr></thead><tbody>
+ ${scope(r).map(([i,m])=>{const k=key(r,F.an,i,m),x=D[k];return x?`<tr><td>${i}</td><td>${esc(m)}</td>${c.f.map(f=>`<td>${n(x[f[0]])}</td>`).join("")}<td><b>${n((+x.g||0)+(+x.f||0))}</b></td><td>${stat(x)}</td><td>${can(r,i)&&(x.st!="valide"||canV(r,i))?`<a class="l" onclick="fill('${r}','${k}')">modifier</a>`:""}${canV(r,i)?`<a class="l" onclick="setSt('${k}','${x.st=="valide"?"saisi":"valide"}')">${x.st=="valide"?"invalider":"valider"}</a><a class="l no" onclick="del('${k}')">retirer</a>`:""}${dl(r,i,m)}</td></tr>`:`<tr><td>${i}</td><td>${esc(m)}</td><td colspan="${c.f.length+2}" class="no">Non transmis</td><td>${dl(r,i,m)}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+const dl=(r,i,m)=>R[r].u&&canV(r,i)?`<a class="l no" title="Supprimer l’établissement" data-n="${esc(m)}" onclick="delE('${r}','${i}',this.dataset.n)">supprimer</a>`:"";
+const regCard=r=>{const u=R[r].u;return `<div class="card"><h2>${u}s de l’académie</h2><form onsubmit="return addE(event,'${r}')"><div><label>IEF</label><select name="ief">${(own()?[pv()]:IEF).map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select></div><div style="grid-column:span 2"><label>Noms (un par ligne ; coller une liste pour importer)</label><textarea name="noms" rows="3" placeholder="Un nom de ${u.toLowerCase()} par ligne"></textarea></div><button class="btn">Ajouter</button></form><div class="note" id="msg2"></div></div>`};
+const stat=x=>x.st=="valide"?'<span class="ok">Validé</span>':'<span class="tag">Saisi</span>';
+async function setSt(k,st){const x=D[k];if(!x||demo)return;if(!await put({...x,st}))D[k]=x;render()}
+const today=()=>new Date().toISOString().slice(0,10),fd8=d=>d.split("-").reverse().join("/"),canCal=()=>["admin","ia","pl"].includes(P);
+const calLine=r=>{const c=CAL[F.an+"_"+r];return c?`<p class="note">Date limite de collecte : <b>${fd8(c.date)}</b>${c.date<today()?' <span class="no">— échéance dépassée</span>':""}</p>`:""};
+function calCard(ks,done){return `<div class="card tw"><h2>Calendrier de collecte · ${F.an}</h2><table><thead><tr><th>Rubrique</th><th>Date limite</th><th>Fiches reçues</th><th>Situation</th></tr></thead><tbody>${ks.map(r=>{const c=CAL[F.an+"_"+r],d=done(r),e=scope(r).length,late=c&&c.date<today()&&d<e;return`<tr><td>${R[r].t}</td><td>${canCal()&&!demo?`<input type="date" style="width:auto" value="${c?c.date:""}" onchange="setCal('${r}',this.value)">`:c?fd8(c.date):"—"}</td><td>${d}/${e}</td><td class="${late?"no":d==e&&e?"ok":""}">${late?"En retard":d==e&&e?"Complet":c?"En cours":"Non planifié"}</td></tr>`}).join("")}</tbody></table></div>`}
+async function setCal(r,v){if(demo||!canCal()||!/^\d{4}-\d{2}-\d{2}$/.test(v))return;const x={id:F.an+"_"+r,an:F.an,r,date:v};try{await api("PUT","cal/"+x.id,x);CAL[x.id]={...x,ts:Date.now()}}catch(e){}render()}
+function adm(a){
+ if(!ADM()){go("home");return}
+ const L=Object.values(USERS).sort((x,y)=>String(x.email).localeCompare(String(y.email)));
+ const opts=s=>["admin","ia","pl",...IEF.map(i=>"i:"+i),...IEF.map(i=>"a:"+i),...Object.keys(R).map(r=>"b:"+r)].map(v=>`<option value="${esc(v)}"${v==s?" selected":""}>${esc(lab(v))}</option>`).join("");
+ a.innerHTML=`<h1>Administration</h1><p class="sub">Création des comptes, mots de passe et droits. L’administrateur a tous les droits sur l’ensemble des données.</p>
+ <div class="card"><h2>Créer un compte</h2><form onsubmit="return addUser(event)"><div><label>Adresse e-mail</label><input name="em" type="email" required></div><div><label>Mot de passe (8 caractères min.)</label><input name="pw" type="text" minlength="8" required></div><div><label>Profil (droits)</label><select name="pf">${opts("")}</select></div><button class="btn">Créer</button></form><div class="note">${esc(ADMMSG)}</div></div>
+ <div class="card tw"><h2>Comptes (${L.length})</h2><table><thead><tr><th>E-mail</th><th>Profil</th><th>Statut</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.email)}</td><td><select style="width:auto" ${u.id==ME.id?"disabled":""} onchange="setProf(${u.id},this.value)">${opts(u.profil)}</select></td><td class="${u.actif?"ok":"no"}">${u.actif?"Actif":"Désactivé"}</td><td><a class="l" onclick="setPw(${u.id})">définir le mot de passe</a>${u.id==ME.id?"(vous)":`<a class="l" onclick="patchUser(${u.id},{actif:${!u.actif}},'${u.actif?"Compte désactivé.":"Compte réactivé."}')">${u.actif?"désactiver":"réactiver"}</a><a class="l no" data-e="${esc(u.email)}" onclick="delUser(${u.id},this.dataset.e)">supprimer</a>`}</td></tr>`).join("")}</tbody></table></div>`;
+}
+async function addUser(e){
+ e.preventDefault();const f=e.target;
+ try{await api("POST","users",{email:f.em.value.trim(),password:f.pw.value,profil:f.pf.value});ADMMSG="Compte créé : "+f.em.value.trim()+". Transmettez-lui son mot de passe.";f.reset()}
+ catch(err){ADMMSG="Échec : "+err.message}
+ await loadUsers();render();return false;
+}
+async function patchUser(id,b,msg){try{await api("PATCH","users/"+id,b);ADMMSG=msg}catch(err){ADMMSG="Échec : "+err.message}await loadUsers();render()}
+const setProf=(id,v)=>patchUser(id,{profil:v},"Profil modifié.");
+function setPw(id){const v=prompt("Nouveau mot de passe (8 caractères minimum) :");if(v)patchUser(id,{password:v},"Mot de passe modifié.")}
+async function delUser(id,em){if(!confirm("Supprimer définitivement le compte "+em+" ?"))return;try{await api("DELETE","users/"+id);ADMMSG="Compte supprimé."}catch(err){ADMMSG="Échec : "+err.message}await loadUsers();render()}
+async function addE(e,r){
+ e.preventDefault();const fd=new FormData(e.target),i=fd.get("ief"),L=String(fd.get("noms")).split(/\n|;/).map(s=>s.trim()).filter(Boolean);
+ if(!canV(r,i)||demo||!L.length){$("#msg2").textContent="Ajout refusé (profil, mode démonstration ou liste vide).";return false}
+ let ok=0;for(const nom of L){const x={id:etId(r,i,nom),r,ief:i,nom};try{await api("PUT","etab/"+x.id,x);Eo[x.id]=x;ok++}catch(err){}}
+ render();$("#msg2")&&($("#msg2").textContent=ok+" "+R[r].u.toLowerCase()+"(s) ajouté(s) à "+i+".");return false;
+}
+async function delE(r,i,nom){
+ if(demo||!canV(r,i))return;const id=etId(r,i,nom);
+ try{await api("DELETE","etab/"+id);delete Eo[id];Object.values(D).filter(x=>x.r==r&&x.ief==i&&x.com==nom).forEach(x=>delete D[x.id])}catch(e){}
+ render();
+}
+function fc(f,r){f.com.innerHTML=units(r,f.ief.value).map(c=>`<option>${esc(c)}</option>`).join("")}
+function fill(r,k){const x=D[k],f=$("#fm");if(!x||!f)return;f.an.value=x.an;f.ief.value=x.ief;fc(f,r);f.com.value=x.com;R[r].f.forEach(g=>f[g[0]].value=x[g[0]]);f.scrollIntoView({behavior:"smooth"})}
+async function api(m,u,b){
+ const r=await fetch("/api/"+u,{method:m,headers:b?{"Content-Type":"application/json"}:{},body:b?JSON.stringify(b):undefined,credentials:"same-origin"});
+ const j=await r.json().catch(()=>({}));
+ if(r.status==401&&u!="login"){showLogin();throw new Error("401")}
+ if(!r.ok)throw new Error(j.error||r.status);return j;
+}
+async function put(x){if(demo)return false;try{await api("PUT","ief/"+x.id,x);D[x.id]=x;return true}catch(e){return false}}
+async function del(k){if(demo||!D[k])return;try{await api("DELETE","ief/"+k);delete D[k]}catch(e){}render()}
+async function add(e,r){
+ e.preventDefault();const fd=new FormData(e.target),i=fd.get("ief"),m=fd.get("com"),an=fd.get("an");
+ const x={id:key(r,an,i,m),r,an,ief:i,com:m,st:"saisi",ts:Date.now()};R[r].f.forEach(f=>x[f[0]]=+fd.get(f[0]));
+ const ok=can(r,i)&&await put(x);render();
+ $("#msg")&&($("#msg").textContent=ok?`Données de ${m} (${i}, ${an}) enregistrées.`:"Enregistrement refusé (profil, mode démonstration ou droits d’écriture).");return false;
+}
+function csv(r){
+ const c=R[r],rows=[["Année","IEF",c.u||"Commune",...c.f.map(f=>f[1])].join(";")];
+ Object.values(D).filter(x=>x.r==r&&x.an==F.an&&(!F.ief||x.ief==F.ief)&&(!F.com||x.com==F.com)).forEach(x=>rows.push([x.an,x.ief,x.com,...c.f.map(f=>x[f[0]])].join(";")));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv"}));a.download=r+"-"+F.an+".csv";a.click();
+}
+function pil(a){
+ const ks=Object.keys(R),pa=prev();
+ const done=r=>scope(r).filter(([i,m])=>D[key(r,F.an,i,m)]).length,tot=ks.reduce((s,r)=>s+done(r),0),exp=ks.reduce((s,r)=>s+scope(r).length,0)||1;
+ a.innerHTML=`<h1>Pilotage</h1><p class="sub">Vue consolidée de l’Académie de Dakar · ${F.an}</p>${bar()}
+ <div class="grid"><div class="card"><h3>Complétude de la collecte</h3><div class="big">${fx(tot/exp*100,0)}%</div><div class="bar"><i style="width:${tot/exp*100||0}%"></i></div><div class="sm">${tot} / ${exp} fiches commune</div></div>
+ ${ks.map(r=>`<div class="card"><h3>${R[r].t}</h3><div class="big">${n(sm(r,sel(r,F.an)).eff)}</div><div class="sm">effectif · parité ${fx(sm(r,sel(r,F.an)).f/sm(r,sel(r,F.an)).g,2)}</div></div>`).join("")}</div>
+ <div class="card"><h2>Évolution des effectifs par rubrique</h2>${chart(ks.map(r=>({n:R[r].t,v:AN.map(an=>sm(r,sel(r,an)).eff)})))}</div>
+ <div class="card tw"><h2>Indicateurs clés</h2><table><thead><tr><th>Rubrique</th><th>Indicateur</th><th>${pa||"—"}</th><th>${F.an}</th><th>Évolution</th></tr></thead><tbody>${ks.map(r=>{const s=sm(r,sel(r,F.an)),q=sm(r,sel(r,pa));return R[r].i.map(([l,f,d])=>`<tr><td>${R[r].t}</td><td>${l}</td><td>${fx(f(q),d||1)}</td><td><b>${fx(f(s),d||1)}</b></td><td>${delta(f(s),f(q),/redoubl|abandon|par (classe|enseignant|éducateur|facilitateur)/i.test(l))}</td></tr>`).join("")}).join("")}</tbody></table></div>
+ ${calCard(ks,done)}
+ <div class="card tw"><h2>Suivi de la collecte par IEF (fiches transmises)</h2><table><thead><tr><th>IEF</th>${ks.map(r=>`<th>${R[r].t}</th>`).join("")}<th style="min-width:170px">Effectif cumulé</th></tr></thead><tbody>${(()=>{const I=IEF.filter(i=>!F.ief||i==F.ief),ef=i=>ks.reduce((s,r)=>s+sm(r,sel(r,F.an).filter(x=>x.ief==i)).eff,0),mx=Math.max(1,...I.map(ef));return I.map(i=>{return`<tr><td>${i}</td>${ks.map(r=>{const L=scope(r).filter(z=>z[0]==i),d=L.filter(z=>D[key(r,F.an,z[0],z[1])]).length;return`<td class="${d==L.length?"ok":d?"":"no"}">${d}/${L.length}</td>`}).join("")}<td><div class="bar g"><i style="width:${ef(i)/mx*100}%"></i></div><span class="sm">${n(ef(i))}</span></td></tr>`}).join("")})()}</tbody></table></div>
+ <div class="row"><button class="btn s" onclick="demoOn()">${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
+}
+let saved=null;
+function demoOn(){
+ if(demo){demo=false;D=saved.D;Eo=saved.E;saved=null;menu();return render()}
+ saved={D,E:Eo};D={};Eo={};demo=true;const rnd=(a,b)=>a+Math.random()*(b-a);
+ Object.keys(R).forEach(r=>{if(R[r].u)IEF.forEach(i=>{for(let k=1;k<=4;k++){const nom=R[r].u+" démo "+i.slice(0,3).toUpperCase()+"-"+k,id=etId(r,i,nom);Eo[id]={id,r,ief:i,nom}}})});
+ Object.keys(R).forEach(r=>IEF.forEach(i=>units(r,i).forEach(m=>{const z=rnd(.7,1.4);AN.forEach((an,k)=>{if(Math.random()<.1)return;const x={id:key(r,an,i,m),r,an,ief:i,com:m,st:Math.random()<.6?"valide":"saisi"},y=.94+.05*k;
+ R[r].f.forEach(f=>{if(!f[4])x[f[0]]=Math.max(1,Math.round(f[3]*z*y*rnd(.9,1.1)))});
+ R[r].f.forEach(f=>{if(f[4])x[f[0]]=Math.round(x[f[4]]*rnd(...f[5]))});D[x.id]=x})})));
+ menu();render();
+}
+let ME=null,SINCE=0,tm=null;
+async function sync(){
+ if(demo||!ME)return;
+ try{const j=await api("GET","data?since="+SINCE);SINCE=j.now;let ch=0;
+  j.ief.forEach(x=>{ch=1;if(x.deleted)delete D[x.id];else D[x.id]=x});
+  j.etab.forEach(x=>{ch=1;if(x.deleted)delete Eo[x.id];else Eo[x.id]=x});
+  j.cal.forEach(x=>{ch=1;CAL[x.id]=x});
+  if(ADM()&&view=="adm")loadUsers();
+  if(ch&&(!document.activeElement||!document.activeElement.closest("#fm")))render()}catch(e){}
+}
+async function loadUsers(){try{const j=await api("GET","users");USERS=Object.fromEntries(j.users.map(u=>[u.id,u]));if(view=="adm")render()}catch(e){}}
+function start(m){ME=m;USER=m.email;P=m.profil;F={an:CUR,ief:own()?pv():"",com:""};view="home";demo=false;D={};Eo={};CAL={};USERS={};SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM())loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
+function showLogin(){clearInterval(tm);ME=null;USER="";D={};Eo={};CAL={};USERS={};delete document.body.dataset.in}
+async function logout(){try{await api("POST","logout")}catch(e){}showLogin()}
+$("#lf").onsubmit=async e=>{e.preventDefault();$("#lmsg").textContent="";try{start(await api("POST","login",{email:$("#le").value.trim(),password:$("#lp").value}));$("#lp").value=""}catch(err){$("#lmsg").textContent=err.message}};
+api("GET","me").then(start).catch(showLogin);
+menu();render();
+</script>
+</body>
+</html>

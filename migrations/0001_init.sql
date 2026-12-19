@@ -1,0 +1,25 @@
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  profil TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  actif INTEGER NOT NULL DEFAULT 1,
+  created INTEGER NOT NULL
+);
+CREATE TABLE sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exp INTEGER NOT NULL
+);
+CREATE INDEX idx_sessions_exp ON sessions(exp);
+CREATE TABLE essais (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL);
+CREATE TABLE fiches (
+  id TEXT PRIMARY KEY, r TEXT, an TEXT, ief TEXT, com TEXT,
+  st TEXT, data TEXT, par TEXT, ts INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_fiches_ts ON fiches(ts);
+CREATE INDEX idx_fiches_unite ON fiches(r, ief, com);
+CREATE TABLE etab (id TEXT PRIMARY KEY, r TEXT, ief TEXT, nom TEXT, ts INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX idx_etab_ts ON etab(ts);
+CREATE TABLE cal (id TEXT PRIMARY KEY, an TEXT, r TEXT, date TEXT, ts INTEGER NOT NULL);
+CREATE INDEX idx_cal_ts ON cal(ts);
