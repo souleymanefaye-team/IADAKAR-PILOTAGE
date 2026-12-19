@@ -11,5 +11,10 @@
     "admin": "node scripts/creer-admin.mjs",
     "sauvegarde": "wrangler d1 export ia-dakar --remote --output=sauvegarde.sql"
   },
-  "devDependencies": { "wrangler": "^3.99.0" }
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  },
+  "dependencies": {
+    "lucide-react": "^1.94.0"
+  }
 }
