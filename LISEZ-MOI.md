@@ -48,7 +48,7 @@ git remote add origin https://github.com/VOTRE-COMPTE/ia-dakar-pilotage.git && g
 
 ## 5. Cloudflare Pages
 1. https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git** → autoriser GitHub → choisir le dépôt.
-2. **Framework preset : None** · **Build command : (vide)** · **Build output directory : `public`** → **Save and Deploy**. Laissez aussi la commande de déploiement vide : Pages gère lui-même le déploiement. Si une commande personnalisée est nécessaire, utilisez `npx wrangler pages deploy public` (et non `npx wrangler deploy`, réservé aux Workers). Ne connectez pas aussi ce dépôt à **Workers Builds** : c’est un projet Pages et ce service déclenche un contrôle Worker distinct.
+2. **Framework preset : None** · **Build command : (vide)** · **Build output directory : `public`** → **Save and Deploy**. Laissez aussi la commande de déploiement vide : Pages gère lui-même le déploiement. Si une commande personnalisée est nécessaire, utilisez `npx wrangler pages deploy public` (et non `npx wrangler deploy`, réservé aux Workers). Ne connectez pas aussi ce dépôt à **Workers Builds** : c’est un projet Pages et le seul contrôle attendu après un push est **Cloudflare Pages**.
 3. Le site est en ligne sur `https://<nom>.pages.dev` ; connectez-vous avec l'administrateur de l'étape 2.
 4. Les bindings D1 (`DB`) et Workers AI (`AI`) sont déclarés dans `wrangler.toml`. Si Cloudflare indique qu'un binding manque, vérifiez dans **Settings → Bindings** que D1 est lié sous `DB` et Workers AI sous `AI`, puis relancez un déploiement.
 5. Nom de domaine personnalisé : onglet **Custom domains** du projet.
