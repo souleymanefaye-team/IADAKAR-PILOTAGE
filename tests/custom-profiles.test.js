@@ -24,9 +24,16 @@ class Statement {
     if (this.sql.includes("FROM custom_profiles WHERE id")) return this.db.profile;
     if (this.sql.includes("SELECT profil, ief FROM users WHERE id")) return { profil: "a:Dakar-Plateau", ief: "Dakar-Plateau" };
     if (this.sql.includes("FROM fiches WHERE id")) return null;
+    if (this.sql.includes("FROM periodic_piece_types WHERE id")) return this.db.pieceTypes.find(x => x.id === this.params[0]) || null;
+    if (this.sql.includes("MAX(piece) AS max_piece")) return { max_piece: Math.max(0, ...this.db.pieceStatuses.filter(x => x.type_id === this.params[0]).map(x => x.piece)) };
     return null;
   }
   async all() {
+    if (this.sql.includes("FROM periodic_piece_types")) return { results: this.db.pieceTypes.filter(x => x.actif !== 0) };
+    if (this.sql.includes("FROM periodic_piece_status")) {
+      const [an, month, ...iefs] = this.params;
+      return { results: this.db.pieceStatuses.filter(x => x.an === an && x.mois === month && iefs.includes(x.ief)) };
+    }
     const [since, ief, ...rubriques] = this.params;
     if (this.sql.includes("FROM fiches WHERE ts")) return { results: this.db.fiches.filter(x => x.ts > since && x.ief === ief && rubriques.includes(x.r)) };
     if (this.sql.includes("FROM etab WHERE ts")) return { results: this.db.etabs.filter(x => x.ts > since && x.ief === ief && rubriques.includes(x.r)) };
@@ -37,7 +44,16 @@ class Statement {
     }
     return { results: [] };
   }
-  async run() { this.db.writes.push({ sql: this.sql, params: this.params }); return { success: true }; }
+  async run() {
+    this.db.writes.push({ sql: this.sql, params: this.params });
+    if (this.sql.startsWith("INSERT INTO periodic_piece_status")) {
+      const [type_id, an, mois, ief, piece, etat, par, ts] = this.params;
+      const current = this.db.pieceStatuses.find(x => x.type_id === type_id && x.an === an && x.mois === mois && x.ief === ief && x.piece === piece);
+      if (current) Object.assign(current, { etat, par, ts });
+      else this.db.pieceStatuses.push({ type_id, an, mois, ief, piece, etat, par, ts });
+    }
+    return { success: true };
+  }
 }
 
 class Database {
@@ -51,6 +67,11 @@ class Database {
       { id: "other-ief", r: "elem", an: "2025-2026", ief: "Grand Dakar", com: "Grand Dakar", st: "saisi", ts: 1, par: "other@example.sn", data: '{"g":5,"f":6}' }
     ];
     this.syntheses = [];
+    this.pieceTypes = [{ id: 1, nom: "Rapport mensuel", quantite: 2, actif: 1 }];
+    this.pieceStatuses = [
+      { type_id: 1, an: "2025-2026", mois: 12, ief: "Dakar-Plateau", piece: 1, etat: "traite", ts: 1 },
+      { type_id: 1, an: "2025-2026", mois: 12, ief: "Grand Dakar", piece: 1, etat: "en_cours", ts: 1 }
+    ];
     this.etabs = [{ id: "school", r: "elem", ief: "Dakar-Plateau", nom: "École A", ts: 1, deleted: 0 }];
     this.calendars = [{ id: "2025-2026_elem_0", an: "2025-2026", r: "elem", ief: "Dakar-Plateau", date: "2026-03-01", ts: 1 }];
   }
@@ -108,6 +129,61 @@ test("school infrastructure fields are accepted and saved for Daara data", async
   assert.deepEqual(Object.fromEntries(infrastructureFields.map(field => [field, JSON.parse(request.db.writes.at(-1).params[6])[field]])), {
     tb_good: 12, tb_bad: 3, boards: 4, offices: 5, classrooms_functional: 6, classrooms_nonfunctional: 1
   });
+});
+
+test("IA can manage periodic piece types and invalid quantities are rejected", async () => {
+  request.db.user = { ...user, profil: "ia", ief: "", custom_profile_id: null };
+  const created = await request("periodic-piece-types", "POST", { nom: "Rapport trimestriel", quantite: 3 });
+  assert.equal(created.status, 200);
+  assert.equal(request.db.writes.at(-1).params[0], "Rapport trimestriel");
+  const invalid = await request("periodic-piece-types", "POST", { nom: "Rapport invalide", quantite: 101 });
+  assert.equal(invalid.status, 400);
+  request.db.user = { ...user, profil: "i:Dakar-Plateau", custom_profile_id: null };
+  const denied = await request("periodic-piece-types", "POST", { nom: "Interdit", quantite: 1 });
+  assert.equal(denied.status, 403);
+});
+
+test("periodic piece statuses are limited to the assigned IEF and expected quantity", async () => {
+  request.db.user = { ...user, profil: "i:Dakar-Plateau", custom_profile_id: null };
+  const response = await request("periodic-pieces?an=2025-2026&month=12");
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).statuses.map(x => x.ief), ["Dakar-Plateau"]);
+
+  const allowed = await request("periodic-pieces", "PUT", {
+    typeId: 1, an: "2025-2026", month: 12, ief: "Dakar-Plateau", piece: 2, etat: "en_cours"
+  });
+  assert.equal(allowed.status, 200);
+  assert.equal(request.db.pieceStatuses.at(-1).etat, "en_cours");
+  const wrongIef = await request("periodic-pieces", "PUT", {
+    typeId: 1, an: "2025-2026", month: 12, ief: "Grand Dakar", piece: 2, etat: "traite"
+  });
+  assert.equal(wrongIef.status, 403);
+  const wrongQuantity = await request("periodic-pieces", "PUT", {
+    typeId: 1, an: "2025-2026", month: 12, ief: "Dakar-Plateau", piece: 3, etat: "traite"
+  });
+  assert.equal(wrongQuantity.status, 400);
+  const wrongStatus = await request("periodic-pieces", "PUT", {
+    typeId: 1, an: "2025-2026", month: 12, ief: "Dakar-Plateau", piece: 1, etat: "en attente"
+  });
+  assert.equal(wrongStatus.status, 400);
+
+  request.db.user = { ...user, profil: "ia", ief: "", custom_profile_id: null };
+  const iaView = await request("periodic-pieces?an=2025-2026&month=12");
+  assert.deepEqual([...new Set((await iaView.json()).statuses.map(x => x.ief))].sort(), ["Dakar-Plateau", "Grand Dakar"]);
+  const iaUpdate = await request("periodic-pieces", "PUT", {
+    typeId: 1, an: "2025-2026", month: 12, ief: "Grand Dakar", piece: 2, etat: "traite"
+  });
+  assert.equal(iaUpdate.status, 200);
+});
+
+test("periodic piece quantity cannot be lowered below an already tracked piece", async () => {
+  request.db.user = { ...user, profil: "ia", ief: "", custom_profile_id: null };
+  request.db.pieceStatuses.push({
+    type_id: 1, an: "2025-2026", mois: 12, ief: "Dakar-Plateau", piece: 2, etat: "en_cours", ts: 1
+  });
+  const response = await request("periodic-piece-types/1", "PUT", { nom: "Rapport mensuel", quantite: 1 });
+  assert.equal(response.status, 409);
+  assert.equal(request.db.writes.length, 0);
 });
 
 test("AI analysis accepts aggregate data only within the custom profile scope", async () => {

@@ -158,6 +158,7 @@ main#app{width:min(1320px,100%);max-width:1320px;min-height:calc(100vh - 128px);
 .analysis-controls{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:14px;align-items:end}
 .quality-controls{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;align-items:end}
 .quality-actions{align-self:end}
+.periodic-type-form{display:grid;grid-template-columns:minmax(160px,1fr) 120px auto;gap:8px;align-items:end;margin:0 0 12px}
 .ai-result{white-space:pre-wrap;line-height:1.65;padding:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
 .report-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .report-heading h2{margin:0}
@@ -187,7 +188,7 @@ a.l{font-size:12px;font-weight:650;text-decoration:none}a.l:hover{text-decoratio
 @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:1100px){.app-header-inner{flex-wrap:wrap;gap:10px}.app-nav{order:3;flex:0 0 100%;width:100%;margin:0;overflow-x:auto}.account-area{margin-left:auto}}
 @media(max-width:900px){.login-layout{grid-template-columns:1fr;gap:32px;max-width:640px;padding-top:28px}.login-copy h1{font-size:clamp(34px,8vw,50px)}.login-copy>p:not(.eyebrow){font-size:15px}.login-points{grid-template-columns:1fr 1fr}.tg{grid-template-columns:repeat(2,minmax(0,1fr))}.import-guidance{grid-template-columns:1fr}.import-form{grid-template-columns:1fr 1fr}.import-actions{grid-column:1/-1}.analysis-controls{grid-template-columns:1fr 1fr}.quality-controls{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.login-masthead{flex-wrap:wrap;padding:16px 18px}.login-clock{order:3;flex:1 1 calc(100% - 60px);align-items:flex-start;margin-left:60px}.senegal-mark{margin-left:auto}.login-layout{padding:24px 18px 32px}.login-copy h1{font-size:36px}.login-copy>p:not(.eyebrow){margin-bottom:12px}.login-points{grid-template-columns:1fr;gap:9px;margin-top:20px}.login-card{padding:24px;border-radius:17px}.login-footer{padding:0 18px 18px}.rep{padding:7px 16px}.rep .official-tag{display:none}.rep .rep-inner{flex-wrap:wrap}.rep .rep-copy{flex:1 1 130px}.rep .clock-chip{order:3;flex:1 1 calc(100% - 45px);flex-direction:row;align-items:center;gap:9px;margin-left:45px;padding:0;border:0}.strip{padding:10px 16px}.app-brand-copy{display:none}.account-area{gap:7px;padding-left:9px}.account-copy{max-width:128px}.account-area .btn{padding:7px 9px;font-size:11px}.app-nav .nav-link{padding:8px 10px;font-size:12px}main#app{padding:25px 16px 40px}.page-heading{align-items:flex-start;flex-direction:column;gap:12px}.heading-meta{white-space:normal}.bw{padding:14px}.tabs{margin:-14px -14px 16px;padding:10px 14px}.tb{grid-template-columns:1fr}.tg{grid-template-columns:1fr 1fr;gap:10px}.tile{min-height:142px;padding:13px}.grid{grid-template-columns:1fr 1fr;gap:10px}.grid .card{padding:14px}.big{font-size:24px}.card{padding:16px}th,td{padding:9px 10px}.import-form,.analysis-controls,.quality-controls{grid-template-columns:1fr}.import-actions{grid-column:auto}.import-actions .btn{flex:1 1 150px}.report-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.login-masthead{flex-wrap:wrap;padding:16px 18px}.login-clock{order:3;flex:1 1 calc(100% - 60px);align-items:flex-start;margin-left:60px}.senegal-mark{margin-left:auto}.login-layout{padding:24px 18px 32px}.login-copy h1{font-size:36px}.login-copy>p:not(.eyebrow){margin-bottom:12px}.login-points{grid-template-columns:1fr;gap:9px;margin-top:20px}.login-card{padding:24px;border-radius:17px}.login-footer{padding:0 18px 18px}.rep{padding:7px 16px}.rep .official-tag{display:none}.rep .rep-inner{flex-wrap:wrap}.rep .rep-copy{flex:1 1 130px}.rep .clock-chip{order:3;flex:1 1 calc(100% - 45px);flex-direction:row;align-items:center;gap:9px;margin-left:45px;padding:0;border:0}.strip{padding:10px 16px}.app-brand-copy{display:none}.account-area{gap:7px;padding-left:9px}.account-copy{max-width:128px}.account-area .btn{padding:7px 9px;font-size:11px}.app-nav .nav-link{padding:8px 10px;font-size:12px}main#app{padding:25px 16px 40px}.page-heading{align-items:flex-start;flex-direction:column;gap:12px}.heading-meta{white-space:normal}.bw{padding:14px}.tabs{margin:-14px -14px 16px;padding:10px 14px}.tb{grid-template-columns:1fr}.tg{grid-template-columns:1fr 1fr;gap:10px}.tile{min-height:142px;padding:13px}.grid{grid-template-columns:1fr 1fr;gap:10px}.grid .card{padding:14px}.big{font-size:24px}.card{padding:16px}th,td{padding:9px 10px}.import-form,.analysis-controls,.quality-controls,.periodic-type-form{grid-template-columns:1fr}.import-actions{grid-column:auto}.import-actions .btn{flex:1 1 150px}.report-heading{align-items:flex-start;flex-direction:column}}
 @media(max-width:380px){.tg,.grid{grid-template-columns:1fr}.account-copy{max-width:100px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -360,7 +361,7 @@ const $=s=>document.querySelector(s);
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let D={},DB=null,demo=false,view="home",P="dir",F={an:CUR,ief:"",com:""};
-let Eo={},V=false,CAL={},USERS={},PROFILES=[],ACTIVE_PROFILE=null,DIPE_SYN={},DIPE_DRAFT={},DIPE_INVALID_FIELDS=new Set(),DIPE_LOADED=false,DIPE_SAVING=false,DIPE_MSG="",DIPE_ERR="",ADMMSG="",USER_ERR="",PROFILE_MSG="",PROFILE_ERR="",CAL_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff",QUALITY_R="all",QUALITY_KIND="all",QUALITY_QUERY="",QUALITY_LIMIT="100",AI_RESULT="",AI_RESULT_CONTEXT="",AI_ERROR="",AI_LOADING=false;
+let Eo={},V=false,CAL={},USERS={},PROFILES=[],ACTIVE_PROFILE=null,DIPE_SYN={},DIPE_DRAFT={},DIPE_INVALID_FIELDS=new Set(),DIPE_LOADED=false,DIPE_SAVING=false,DIPE_MSG="",DIPE_ERR="",ADMMSG="",USER_ERR="",PROFILE_MSG="",PROFILE_ERR="",CAL_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff",QUALITY_R="all",QUALITY_KIND="all",QUALITY_QUERY="",QUALITY_LIMIT="100",PERIODIC_TYPES=[],PERIODIC_STATUS={},PERIODIC_MONTH=+new Intl.DateTimeFormat("en",{timeZone:"Africa/Dakar",month:"numeric"}).format(new Date()),PERIODIC_IEF="",PERIODIC_LOADING=false,PERIODIC_ERROR="",PERIODIC_TYPE_MSG="",PERIODIC_BUSY=new Set(),PERIODIC_PERIOD="",PERIODIC_LOAD_ID=0,AI_RESULT="",AI_RESULT_CONTEXT="",AI_ERROR="",AI_LOADING=false;
 const pt=()=>P.split(":")[0],pv=()=>P.slice(2);
 const custom=()=>pt()=="c",own=()=>pt()=="i"||pt()=="a"||custom(),ownIef=()=>custom()?ME?.ief:pv(),ADM=()=>P=="admin";
 const allData=()=>P=="admin"||P=="ia";
@@ -369,6 +370,11 @@ if(own()&&!custom())F.ief=pv();
 const profileRubrics=()=>custom()?(ACTIVE_PROFILE?.rubriques||[]):Object.keys(R);
 const canConsult=()=>!custom()||ACTIVE_PROFILE?.lecture===true;
 const canReadAny=()=>canConsult()&&profileRubrics().length>0;
+const canReadPeriodic=()=>allData()||(["i","a"].includes(pt())&&!!ownIef())||(custom()&&!!ownIef()&&(ACTIVE_PROFILE?.lecture||ACTIVE_PROFILE?.saisie||ACTIVE_PROFILE?.gestion));
+const canWritePeriodic=ief=>allData()||(canReadPeriodic()&&ownIef()===ief&&(!custom()||ACTIVE_PROFILE?.saisie||ACTIVE_PROFILE?.gestion));
+const canManagePeriodicTypes=()=>allData();
+const periodicScopeIefs=()=>allData()?IEF:canReadPeriodic()?[ownIef()]:[];
+const periodicVisibleIefs=()=>allData()?(PERIODIC_IEF?[PERIODIC_IEF]:IEF):periodicScopeIefs();
 const canOpen=(r)=>!custom()||(profileRubrics().includes(r)&&(canConsult()||ACTIVE_PROFILE?.saisie||ACTIVE_PROFILE?.gestion));
 const canDipeReport=()=>custom()?canOpen("dipe")&&(ACTIVE_PROFILE?.lecture||ACTIVE_PROFILE?.gestion):allData()||P=="b:dipe"||pt()=="i"||pt()=="a";
 const canEditDipeReport=()=>custom()?ACTIVE_PROFILE?.saisie===true:allData()||P=="b:dipe"||pt()=="i"||pt()=="a";
@@ -408,6 +414,7 @@ function menu(){
  <button type="button" class="nav-link${view=="home"?" on":""}"${view=="home"?' aria-current="page"':""} onclick="go('home')">Accueil</button>
  ${canReadAny()||canCal()?`<button type="button" class="nav-link${view=="pil"?" on":""}"${view=="pil"?' aria-current="page"':""} onclick="go('pil')">Pilotage</button>`:""}
  ${canReadAny()?`<button type="button" class="nav-link${view=="analysis"?" on":""}"${view=="analysis"?' aria-current="page"':""} onclick="go('analysis')">Analyses</button><button type="button" class="nav-link${view=="quality"?" on":""}"${view=="quality"?' aria-current="page"':""} onclick="go('quality')">Qualité</button>`:""}
+ ${canReadPeriodic()?`<button type="button" class="nav-link${view=="pieces"?" on":""}"${view=="pieces"?' aria-current="page"':""} onclick="go('pieces')">Pièces périodiques</button>`:""}
  ${canDipeReport()?`<button type="button" class="nav-link${view=="dipe-report"?" on":""}"${view=="dipe-report"?' aria-current="page"':""} onclick="go('dipe-report')">Synthèse DIPE</button>`:""}
  ${canImportAny()?`<button type="button" class="nav-link${view=="import"?" on":""}"${view=="import"?' aria-current="page"':""} onclick="go('import')">Importer</button>`:""}
  ${pt()=="i"?`<button type="button" class="nav-link${view=="users"?" on":""}"${view=="users"?' aria-current="page"':""} onclick="go('users')">Utilisateurs IEF</button>`:""}
@@ -417,8 +424,8 @@ function menu(){
  </div></div>`;
  updateClock();
 }
-function go(v){view=v;F.com="";menu();render();scrollTo(0,0)}
-function sf(k,v){F[k]=v;if(k=="ief")F.com="";if(DIPE_ERR.startsWith("Saisissez")||DIPE_ERR.startsWith("Corrigez"))DIPE_ERR="";render()}
+function go(v){view=v;F.com="";menu();render();scrollTo(0,0);if(v=="home"||v=="pieces")loadPeriodicPieces()}
+function sf(k,v){F[k]=v;if(k=="ief")F.com="";if(DIPE_ERR.startsWith("Saisissez")||DIPE_ERR.startsWith("Corrigez"))DIPE_ERR="";render();if(k=="an"&&(view=="home"||view=="pieces"))loadPeriodicPieces()}
 function bar(){
  const r=R[view],u=r?r.u||"Commune":"",L=r?[...new Set((F.ief?[F.ief]:IEF).flatMap(i=>units(view,i)))]:[];
  return `<div class="fb"><div><label>Année scolaire</label><select onchange="sf('an',this.value)">${AN.map(a=>`<option${a==F.an?" selected":""}>${a}</option>`).join("")}</select></div>
@@ -448,11 +455,12 @@ function home(a){
  ["Parité F/G","Indice global",fx(f/g,2),"pil",w(`<div class="bar"><i style="width:${g+f?g/(g+f)*100:0}%"></i></div><div class="bar g"><i style="width:${g+f?f/(g+f)*100:0}%"></i></div>`),7],
  ["Analyses","Comparaisons et tendances","Ouvrir","analysis",`<div style="font-size:30px">↗</div>`,8],
  ["Qualité des données","Complétude et cohérence","Vérifier","quality",`<div style="font-size:28px">✓</div>`,9],
+ ...(canReadPeriodic()?(()=>{const c=periodicCounts(F.ief?[F.ief]:periodicScopeIefs());return[["Pièces périodiques",PERIODIC_LOADING?"Chargement…":PERIODIC_ERROR?"Compteur indisponible":`${n(c.non)} non traité(s)`,PERIODIC_LOADING?"…":PERIODIC_ERROR?"—":`${n(c.remaining)} restant(s) à traiter`,"pieces",`<div style="font-size:28px">▤</div>`,13]]})():[]),
  ...(canDipeReport()?[["Synthèse DIPE","10 sections · tableaux et indicateurs","Ouvrir","dipe-report",`<div style="font-size:28px">▤</div>`,12]]:[]),
  ...(canImportAny()?[["Import CSV","Importer des fiches","Ouvrir","import",`<div style="font-size:28px">⇧</div>`,10]]:[]),
  ...(!canConsult()&&canCal()?[["Calendrier","Échéances de collecte","Gérer","pil",`<div style="font-size:28px">▦</div>`,11]]:[]),
  ...(ADM()?[["Administration","Comptes et profils","Gérer","adm",`<div style="font-size:34px">⚙️</div>`,3]]:[])];
- if(!canConsult())T.splice(0,T.length,...ks.map((r,j)=>[R[r].t,"Collecte autorisée","Ouvrir",r,`<div style="font-size:28px">↗</div>`,j]),...T.filter(x=>x[0]=="Calendrier"||x[3]=="dipe-report"||x[3]=="import"||x[3]=="adm"));
+ if(!canConsult())T.splice(0,T.length,...ks.map((r,j)=>[R[r].t,"Collecte autorisée","Ouvrir",r,`<div style="font-size:28px">↗</div>`,j]),...T.filter(x=>x[0]=="Calendrier"||x[3]=="dipe-report"||x[3]=="import"||x[3]=="adm"||x[3]=="pieces"));
  const cs=F.ief?GEO[F.ief]:[...new Set(IEF.flatMap(i=>GEO[i]))];
  a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Vue d’ensemble · suivi académique</p><h1>Tableau de bord</h1><p class="sub">Collecte, indicateurs et suivi des établissements de l’Académie.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>Année scolaire <strong>${esc(F.an)}</strong></div></div>
  <div class="bw"><div class="tabs">${AN.map(x=>`<span class="tab${x==F.an?" on":""}" onclick="sf('an','${x}')">${x}</span>`).join("")}</div>
@@ -461,6 +469,69 @@ function home(a){
  <input placeholder="Rechercher une rubrique…" oninput="flt(this.value)"></div>
  <div class="tg">${T.map(([t,s,v,gv,vis,c])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" style="color:${COL[c%4]}" onclick="go('${gv}')"><div class="th">${vis}</div><div class="tv">${v}</div><div class="tt">${t}</div><div class="ts">${s}</div></div>`).join("")}</div></div>
  <div class="row" style="margin-top:16px"><button class="btn s" onclick="demoOn()">${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
+}
+const periodicStatusKey=(typeId,ief,piece)=>`${typeId}:${ief}:${piece}`;
+const periodicStateLabels={traite:"Traité",en_cours:"En cours",non:"Non traité"};
+const periodicMonths=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+function periodicCounts(iefs){
+ let total=0,traite=0,enCours=0,non=0;
+ PERIODIC_TYPES.forEach(type=>iefs.forEach(ief=>{for(let piece=1;piece<=type.quantite;piece++){
+  total++;const state=PERIODIC_STATUS[periodicStatusKey(type.id,ief,piece)]||"non";
+  if(state=="traite")traite++;else if(state=="en_cours")enCours++;else non++;
+ }}));
+ return{total,traite,enCours,non,remaining:total-traite};
+}
+async function loadPeriodicPieces(){
+ if(!ME||!canReadPeriodic())return;
+ const period=`${F.an}-${PERIODIC_MONTH}`,requestId=++PERIODIC_LOAD_ID;
+ if(PERIODIC_PERIOD!==period){PERIODIC_PERIOD=period;PERIODIC_TYPES=[];PERIODIC_STATUS={}}
+ PERIODIC_LOADING=true;PERIODIC_ERROR="";if(view=="pieces")render();
+ try{
+  const data=await api("GET",`periodic-pieces?an=${encodeURIComponent(F.an)}&month=${PERIODIC_MONTH}`);
+  if(requestId!==PERIODIC_LOAD_ID)return;
+  PERIODIC_TYPES=data.types;PERIODIC_STATUS=Object.fromEntries(data.statuses.map(x=>[periodicStatusKey(x.type_id,x.ief,x.piece),x.etat]));
+ }catch(error){if(requestId!==PERIODIC_LOAD_ID)return;PERIODIC_ERROR="Impossible de charger les pièces périodiques : "+error.message}
+ PERIODIC_LOADING=false;if(view=="pieces"||view=="home")render();
+}
+async function savePeriodicStatus(select){
+ const typeId=Number(select.dataset.typeId),ief=select.dataset.ief,piece=Number(select.dataset.piece),etat=select.value;
+ if(demo||!canWritePeriodic(ief))return;
+ const key=periodicStatusKey(typeId,ief,piece);PERIODIC_BUSY.add(key);PERIODIC_ERROR="";render();
+ try{
+  await api("PUT","periodic-pieces",{typeId,an:F.an,month:PERIODIC_MONTH,ief,piece,etat});
+  PERIODIC_STATUS[key]=etat;
+ }catch(error){PERIODIC_ERROR="Échec de l’enregistrement : "+error.message}
+ finally{PERIODIC_BUSY.delete(key);render()}
+}
+async function savePeriodicType(event,form){
+ event.preventDefault();
+ if(!canManagePeriodicTypes()||demo){PERIODIC_TYPE_MSG="La gestion des types est indisponible en mode démonstration.";render();return false}
+ const fields=new FormData(form),body={nom:String(fields.get("nom")||"").trim(),quantite:Number(fields.get("quantite"))},id=form.dataset.typeId;
+ try{
+  await api(id?"PUT":"POST",id?`periodic-piece-types/${id}`:"periodic-piece-types",body);
+  PERIODIC_TYPE_MSG=id?"Type de pièce modifié.":"Type de pièce ajouté.";
+  await loadPeriodicPieces();
+ }catch(error){PERIODIC_TYPE_MSG="Échec : "+error.message;render()}
+ return false;
+}
+function periodicPieces(a){
+ const scopeIefs=periodicScopeIefs(),visibleIefs=periodicVisibleIefs(),summary=periodicCounts(scopeIefs);
+ const byIef=scopeIefs.map(ief=>({ief,...periodicCounts([ief])}));
+ const typeRows=PERIODIC_TYPES.map(type=>`<tr><td><form class="periodic-type-form" data-type-id="${type.id}" onsubmit="return savePeriodicType(event,this)"><input name="nom" value="${esc(type.nom)}" maxlength="120" required aria-label="Type de pièce"><input name="quantite" type="number" min="1" max="100" value="${type.quantite}" required aria-label="Nombre de pièces attendues par IEF"><button class="btn s" type="submit">Enregistrer</button></form></td><td>${type.quantite} pièce(s) attendue(s) par IEF et par mois</td></tr>`).join("");
+ const pieceRows=visibleIefs.flatMap(ief=>PERIODIC_TYPES.flatMap(type=>Array.from({length:type.quantite},(_,index)=>{
+  const piece=index+1,key=periodicStatusKey(type.id,ief,piece),etat=PERIODIC_STATUS[key]||"non",disabled=!canWritePeriodic(ief)||demo||PERIODIC_BUSY.has(key);
+  return`<tr><td>${esc(ief)}</td><td>${esc(type.nom)}</td><td>${piece} / ${type.quantite}</td><td><select data-type-id="${type.id}" data-ief="${esc(ief)}" data-piece="${piece}" onchange="savePeriodicStatus(this)" aria-label="État ${esc(type.nom)} ${piece} à ${esc(ief)}" ${disabled?"disabled":""}>${Object.entries(periodicStateLabels).map(([value,label])=>`<option value="${value}"${etat==value?" selected":""}>${label}</option>`).join("")}</select></td></tr>`;
+ }))).join("");
+ const monthOptions=periodicMonths.map((month,index)=>`<option value="${index+1}"${PERIODIC_MONTH==index+1?" selected":""}>${month}</option>`).join("");
+ const iefOptions=allData()?`<div><label for="periodic-ief">IEF affichée</label><select id="periodic-ief" onchange="PERIODIC_IEF=this.value;render()"><option value="">Toutes les IEF</option>${IEF.map(ief=>`<option value="${esc(ief)}"${PERIODIC_IEF==ief?" selected":""}>${esc(ief)}</option>`).join("")}</select></div>`:"";
+ const iefSummary=allData()?`<div class="card tw"><h2>Compteurs par IEF</h2><table><thead><tr><th>IEF</th><th>Total</th><th>Traitées</th><th>En cours</th><th>Non traitées</th><th>Restant à traiter</th></tr></thead><tbody>${byIef.map(x=>`<tr><td>${esc(x.ief)}</td><td>${n(x.total)}</td><td>${n(x.traite)}</td><td>${n(x.enCours)}</td><td>${n(x.non)}</td><td>${n(x.remaining)}</td></tr>`).join("")}</tbody></table></div>`:"";
+ a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Accueil · suivi documentaire</p><h1>Pièces périodiques</h1><p class="sub">Suivez individuellement les pièces attendues pour chaque IEF et chaque mois. Les états sont partagés entre l’IEF concernée et l’Inspection d’Académie.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>${PERIODIC_LOADING?"Chargement…":esc(F.an+" · "+periodicMonths[PERIODIC_MONTH-1])}</div></div>
+ <div class="card quality-controls"><div><label for="periodic-year">Année scolaire</label><select id="periodic-year" onchange="F.an=this.value;loadPeriodicPieces()">${AN.map(year=>`<option value="${esc(year)}"${year==F.an?" selected":""}>${esc(year)}</option>`).join("")}</select></div><div><label for="periodic-month">Mois</label><select id="periodic-month" onchange="PERIODIC_MONTH=+this.value;loadPeriodicPieces()">${monthOptions}</select></div>${iefOptions}</div>
+ ${PERIODIC_ERROR?`<p class="no" role="alert">${esc(PERIODIC_ERROR)}</p>`:""}${PERIODIC_TYPE_MSG?`<p class="sm" role="status">${esc(PERIODIC_TYPE_MSG)}</p>`:""}
+ <div class="grid"><div class="card"><h3>Pièces attendues</h3><div class="big">${n(summary.total)}</div><div class="sm">${n(scopeIefs.length)} IEF dans le périmètre</div></div><div class="card"><h3>Traitées</h3><div class="big">${n(summary.traite)}</div><div class="sm">État « traité »</div></div><div class="card"><h3>En cours</h3><div class="big">${n(summary.enCours)}</div><div class="sm">Traitement commencé</div></div><div class="card"><h3>Non traitées</h3><div class="big">${n(summary.non)}</div><div class="sm">État « non »</div></div><div class="card"><h3>Restant à traiter</h3><div class="big">${n(summary.remaining)}</div><div class="sm">En cours et non traitées</div></div></div>
+ ${iefSummary}
+ ${canManagePeriodicTypes()?`<div class="card"><h2>Types de pièces et quantités attendues</h2><p class="sm">La quantité s’applique à chaque IEF, pour chaque mois. Les modifications de quantité ne peuvent pas supprimer des suivis déjà enregistrés.</p><form class="periodic-type-form" onsubmit="return savePeriodicType(event,this)"><input name="nom" maxlength="120" placeholder="Nom du type de pièce" aria-label="Nom du type de pièce" required><input name="quantite" type="number" min="1" max="100" value="1" aria-label="Nombre de pièces attendues par IEF" required><button class="btn" type="submit">Ajouter un type</button></form>${PERIODIC_TYPES.length?`<div class="tw"><table><thead><tr><th>Type modifiable</th><th>Quantité</th></tr></thead><tbody>${typeRows}</tbody></table></div>`:'<p class="note">Aucun type configuré. Ajoutez un type pour commencer le suivi.</p>'}</div>`:""}
+ <div class="card tw"><div class="report-heading"><div><h2>Suivi individuel des pièces · ${visibleIefs.length==1?esc(visibleIefs[0]):"Toutes les IEF"}</h2><p class="sm">Chaque pièce conserve son propre état. Le compteur « restant à traiter » comprend les pièces « en cours » et « non traitées ».</p></div></div>${PERIODIC_LOADING?'<p class="note">Chargement des données…</p>':PERIODIC_TYPES.length?pieceRows?`<table><thead><tr><th>IEF</th><th>Type de pièce</th><th>Pièce</th><th>État</th></tr></thead><tbody>${pieceRows}</tbody></table>`:'<p class="note">Aucune pièce dans ce filtre.</p>':'<p class="note">Aucun type de pièce n’est encore configuré par l’IA.</p>'}</div>`;
 }
 const dipeSynthId=(an,ief)=>[an,IEF.indexOf(ief)].join("_");
 const dipeColumnLabel=column=>column.label.replace("{year}",F.an.slice(0,4));
@@ -559,8 +630,8 @@ function dipeReport(a){
 }
 function render(){
  const a=$("#app");
- if((view=="analysis"||view=="quality")&&!canReadAny()||view=="pil"&&!canReadAny()&&!canCal()||view=="import"&&!canImportAny()||view=="dipe-report"&&!canDipeReport()||Object.hasOwn(R,view)&&!canOpen(view)){a.innerHTML='<div class="card"><p class="no">Votre profil ne permet pas d’accéder à cette rubrique.</p></div>';return}
- if(view=="home")return home(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="users")return teamUsers(a);if(view=="quality")return quality(a);if(view=="analysis")return analysis(a);if(view=="dipe-report")return dipeReport(a);if(view=="import")return importView(a);return rub(a,view)
+ if((view=="analysis"||view=="quality")&&!canReadAny()||view=="pieces"&&!canReadPeriodic()||view=="pil"&&!canReadAny()&&!canCal()||view=="import"&&!canImportAny()||view=="dipe-report"&&!canDipeReport()||Object.hasOwn(R,view)&&!canOpen(view)){a.innerHTML='<div class="card"><p class="no">Votre profil ne permet pas d’accéder à cette rubrique.</p></div>';return}
+ if(view=="home")return home(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="users")return teamUsers(a);if(view=="quality")return quality(a);if(view=="pieces")return periodicPieces(a);if(view=="analysis")return analysis(a);if(view=="dipe-report")return dipeReport(a);if(view=="import")return importView(a);return rub(a,view)
 }
 function delta(v,p,inv){if(!isFinite(v)||!isFinite(p)||!p)return"";const d=v-p,g=d>0!=!!inv;return` <span class="${d==0?"":g?"up":"dn"}">${d>0?"▲":d<0?"▼":"="} ${fx(Math.abs(d))}</span>`}
 function dataQualityIssues(r,x){
@@ -937,8 +1008,8 @@ async function loadUsers(){
  catch(e){USERS={};USER_ERR="Impossible de charger les utilisateurs de votre IEF."}
  if(((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))&&!document.activeElement?.closest("form"))render();
 }
-function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};view="home";demo=false;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;DIPE_MSG="";DIPE_ERR="";QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
-function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
+function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};PERIODIC_IEF=allData()?(F.ief||IEF[0]):own()?ownIef():"";PERIODIC_TYPES=[];PERIODIC_STATUS={};PERIODIC_PERIOD="";PERIODIC_LOADING=false;PERIODIC_ERROR="";PERIODIC_TYPE_MSG="";PERIODIC_BUSY.clear();PERIODIC_LOAD_ID++;view="home";demo=false;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;DIPE_MSG="";DIPE_ERR="";QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();loadPeriodicPieces();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
+function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";PERIODIC_TYPES=[];PERIODIC_STATUS={};PERIODIC_PERIOD="";PERIODIC_LOADING=false;PERIODIC_ERROR="";PERIODIC_TYPE_MSG="";PERIODIC_BUSY.clear();PERIODIC_LOAD_ID++;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;QUALITY_R="all";QUALITY_KIND="all";QUALITY_QUERY="";QUALITY_LIMIT="100";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
 async function logout(){try{await api("POST","logout")}catch(e){}showLogin()}
 $("#lf").onsubmit=async e=>{e.preventDefault();$("#lmsg").textContent="";try{start(await api("POST","login",{email:$("#le").value.trim(),password:$("#lp").value}));$("#lp").value=""}catch(err){$("#lmsg").textContent=err.message}};
 api("GET","me").then(start).catch(showLogin);

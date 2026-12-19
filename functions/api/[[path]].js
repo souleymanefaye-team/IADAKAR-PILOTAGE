@@ -16,6 +16,13 @@ const analysisRead = (u, r) => RUB.includes(r) && (allData(u) || u.profil === "p
 const vr = (u, r, i) => allData(u) || (u.custom ? u.custom.gestion && inCustomScope(u, r, i) : u.profil === "i:" + i || u.profil === "b:" + r);
 const wr = (u, r, i) => allData(u) || (u.custom ? u.custom.saisie && inCustomScope(u, r, i) : vr(u, r, i) || u.profil === "a:" + i);
 const planif = u => ["admin", "ia", "pl"].includes(u.profil);
+const periodicIefs = u => {
+  if (allData(u)) return C.IEF;
+  if (u.custom && C.IEF.includes(u.custom.ief) && (u.custom.lecture || u.custom.saisie || u.custom.gestion)) return [u.custom.ief];
+  if (/^[ia]:/.test(u.profil) && C.IEF.includes(u.ief) && u.profil.slice(2) === u.ief) return [u.ief];
+  return [];
+};
+const periodicWrite = (u, ief) => allData(u) || (periodicIefs(u).includes(ief) && (!u.custom || u.custom.saisie || u.custom.gestion));
 const num = v => Number.isInteger(v) && v >= 0 && v <= 1e7;
 const idOf = (r, an, i, c) => C.U[r] ? [r, an, C.IEF.indexOf(i), C.hs(c)].join("_") : [r, an, C.IEF.indexOf(i), C.GEO[i].indexOf(c)].join("_");
 const etId = (r, i, n) => [r, C.IEF.indexOf(i), C.hs(n)].join("_");
@@ -193,6 +200,69 @@ export async function onRequest({ request, env }) {
     if (a === "me") return J({ id: u.id, email: u.email, profil: u.profil, ief: u.ief, customProfile: u.custom || null });
     if (a === "profiles") return await profiles(db, u, m, b, body);
     if (a === "users") return await users(db, u, m, b, body);
+    if (a === "periodic-pieces") {
+      const iefs = periodicIefs(u);
+      if (!iefs.length) return E(403, "Votre profil ne permet pas de consulter les pièces périodiques.");
+      if (m === "GET") {
+        const an = url.searchParams.get("an"), mois = Number(url.searchParams.get("month"));
+        if (!/^\d{4}-\d{4}$/.test(an || "") || !Number.isInteger(mois) || mois < 1 || mois > 12) return E(400, "Année scolaire ou mois invalide.");
+        const [types, statuses] = await Promise.all([
+          db.prepare("SELECT id, nom, quantite FROM periodic_piece_types WHERE actif = 1 ORDER BY nom").all(),
+          db.prepare(`SELECT type_id, an, mois, ief, piece, etat, ts FROM periodic_piece_status WHERE an = ? AND mois = ? AND ief IN (${iefs.map(() => "?").join(",")})`)
+            .bind(an, mois, ...iefs).all()
+        ]);
+        return J({ types: types.results, statuses: statuses.results });
+      }
+      if (m === "PUT") {
+        const { typeId, an, month, ief, piece, etat } = body;
+        if (!Number.isSafeInteger(typeId) || !/^\d{4}-\d{4}$/.test(an || "") || !Number.isInteger(month) || month < 1 || month > 12 ||
+            !C.IEF.includes(ief) || !Number.isInteger(piece) || piece < 1 || piece > 100 ||
+            !["traite", "en_cours", "non"].includes(etat)) return E(400, "Informations de suivi invalides.");
+        if (!periodicWrite(u, ief)) return E(403, "Vous ne pouvez modifier les pièces que dans votre périmètre IEF.");
+        const type = await db.prepare("SELECT id, quantite FROM periodic_piece_types WHERE id = ? AND actif = 1").bind(typeId).first();
+        if (!type) return E(404, "Type de pièce introuvable.");
+        if (piece > type.quantite) return E(400, "Le numéro de pièce dépasse la quantité attendue.");
+        await db.prepare("INSERT INTO periodic_piece_status(type_id, an, mois, ief, piece, etat, par, ts) VALUES(?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(type_id, an, mois, ief, piece) DO UPDATE SET etat = excluded.etat, par = excluded.par, ts = excluded.ts")
+          .bind(typeId, an, month, ief, piece, etat, u.email, now()).run();
+        return J({ ok: 1 });
+      }
+      return E(405, "Méthode non autorisée");
+    }
+    if (a === "periodic-piece-types") {
+      if (!allData(u)) return E(403, "La gestion des types de pièces est réservée à l’Inspection d’Académie.");
+      if (m === "POST") {
+        const nom = String(body.nom || "").trim(), quantite = body.quantite;
+        if (!nom || nom.length > 120 || /[\u0000-\u001f\u007f]/.test(nom) || !Number.isInteger(quantite) || quantite < 1 || quantite > 100) {
+          return E(400, "Indiquez un type de pièce et une quantité comprise entre 1 et 100.");
+        }
+        try {
+          await db.prepare("INSERT INTO periodic_piece_types(nom, quantite, par, ts) VALUES(?, ?, ?, ?)").bind(nom, quantite, u.email, now()).run();
+        } catch (error) {
+          if (String(error?.message || error).includes("UNIQUE constraint failed")) return E(409, "Ce type de pièce existe déjà.");
+          throw error;
+        }
+        return J({ ok: 1 });
+      }
+      const id = Number(b);
+      if (m === "PUT" && b && Number.isSafeInteger(id) && id > 0) {
+        const nom = String(body.nom || "").trim(), quantite = body.quantite;
+        if (!nom || nom.length > 120 || /[\u0000-\u001f\u007f]/.test(nom) || !Number.isInteger(quantite) || quantite < 1 || quantite > 100) {
+          return E(400, "Indiquez un type de pièce et une quantité comprise entre 1 et 100.");
+        }
+        const type = await db.prepare("SELECT id FROM periodic_piece_types WHERE id = ? AND actif = 1").bind(id).first();
+        if (!type) return E(404, "Type de pièce introuvable.");
+        const used = await db.prepare("SELECT MAX(piece) AS max_piece FROM periodic_piece_status WHERE type_id = ?").bind(id).first();
+        if (used?.max_piece > quantite) return E(409, "La quantité ne peut pas être réduite sous une pièce dont le suivi est déjà enregistré.");
+        try {
+          await db.prepare("UPDATE periodic_piece_types SET nom = ?, quantite = ?, par = ?, ts = ? WHERE id = ?").bind(nom, quantite, u.email, now(), id).run();
+        } catch (error) {
+          if (String(error?.message || error).includes("UNIQUE constraint failed")) return E(409, "Ce type de pièce existe déjà.");
+          throw error;
+        }
+        return J({ ok: 1 });
+      }
+      return E(405, "Méthode non autorisée");
+    }
     if (a === "data" && m === "GET") {
       const since = Math.max(0, +url.searchParams.get("since") || 0), t = now() - 5000;
       if (u.custom) {

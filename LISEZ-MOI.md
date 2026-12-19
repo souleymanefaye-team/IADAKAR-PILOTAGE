@@ -74,12 +74,13 @@ Dans **Administration**, l'administrateur peut créer un profil personnalisé en
 - **Importer** : les profils autorisés, y compris l'administrateur, peuvent charger un CSV (5 Mo maximum) pour une rubrique. Téléchargez le modèle, vérifiez l'aperçu, puis confirmez : les fiches sont ajoutées au statut « Saisi » ; les doublons, fiches existantes et données invalides sont écartés.
 - **Saisie des données scolaires** : les rubriques Élémentaire, Cycle fondamental, Secondaire et Daara/EBJA comprennent aussi les nombres de tables-bancs en bon et mauvais état, tableaux, bureaux (mobilier), salles de classe fonctionnelles et non fonctionnelles.
 - **Qualité** : filtrez par rubrique et type de contrôle, recherchez une anomalie, ouvrez les fiches à corriger, validez les saisies autorisées, complétez les fiches manquantes et exportez un rapport CSV.
+- **Pièces périodiques** : l’Inspection d’Académie configure les types et le nombre attendu par IEF et par mois. Chaque pièce est suivie individuellement avec les états « Traité », « En cours » ou « Non traité ». L’IA consulte les compteurs par IEF ; chaque IEF ne voit et ne modifie que son propre suivi.
 - **Analyses** : comparez les effectifs et indicateurs par IEF, observez leur évolution par année, exportez le rapport en CSV et demandez à l'assistant IA une interprétation argumentée et des recommandations.
 - **Synthèse DIPE** : l’outil réservé au DIPE présente les 10 sections et 19 tableaux du modèle. Les effectifs issus des fiches DIPE sont calculés automatiquement ; les autres indicateurs sont saisissables et sauvegardés par IEF et année scolaire. Le rapport peut être exporté en CSV ou imprimé en PDF. La consultation et la modification suivent les droits DIPE du profil.
 
 ## 7. Exploitation
 - **Mise à jour du site** : modifier dans VS Code → valider → synchroniser (push) : Cloudflare redéploie seul.
-- **Évolution de la base** : ajouter une migration SQL avec le prochain numéro séquentiel (la dernière actuelle est `0004_dipe_syntheses.sql`), puis exécuter `npm run db:distante` avant de déployer le code qui l'utilise, ou appliquer les migrations automatiquement via GitHub (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, jeton avec la permission « D1 : Edit »).
+- **Évolution de la base** : ajouter une migration SQL avec le prochain numéro séquentiel (la dernière actuelle est `0005_periodic_pieces.sql`), puis exécuter `npm run db:distante` avant de déployer le code qui l'utilise, ou appliquer les migrations automatiquement via GitHub (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, jeton avec la permission « D1 : Edit »).
 - **Sauvegarde** : `npm run sauvegarde` (fichier `sauvegarde.sql`, non versionné). Cloudflare D1 propose aussi la restauration à un instant donné (Time Travel).
 - **Si vous modifiez les rubriques ou champs** dans `public/index.html`, mettez à jour `src/config.js` (même liste) : l'API refuse les données absentes de cette liste.
 
