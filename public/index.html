@@ -227,17 +227,22 @@ const $=s=>document.querySelector(s);
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let D={},DB=null,demo=false,view="home",P="dir",F={an:CUR,ief:"",com:""};
-let Eo={},V=false,CAL={},USERS={},ADMMSG="",USER_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff";
+let Eo={},V=false,CAL={},USERS={},PROFILES=[],ACTIVE_PROFILE=null,ADMMSG="",USER_ERR="",PROFILE_MSG="",PROFILE_ERR="",CAL_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff";
 const pt=()=>P.split(":")[0],pv=()=>P.slice(2);
-const own=()=>pt()=="i"||pt()=="a",ADM=()=>P=="admin";
+const custom=()=>pt()=="c",own=()=>pt()=="i"||pt()=="a"||custom(),ownIef=()=>custom()?ME?.ief:pv(),ADM=()=>P=="admin";
 const allData=()=>P=="admin"||P=="ia";
-if(own()&&!GEO[pv()])P="dir";
-if(own())F.ief=pv();
-const can=(r,i)=>allData()||(pt()=="b"?pv()==r:own()?pv()==i:false);
-const canV=(r,i)=>allData()||(pt()=="b"?pv()==r:pt()=="i"?pv()==i:false);
-const canVany=r=>allData()||(pt()=="b"?pv()==r:pt()=="i");
-const canAny=r=>allData()||(pt()=="b"?pv()==r:own());
-const canImportAny=()=>Object.keys(R).some(r=>canAny(r));
+if(own()&&!custom()&&!GEO[pv()])P="dir";
+if(own()&&!custom())F.ief=pv();
+const profileRubrics=()=>custom()?(ACTIVE_PROFILE?.rubriques||[]):Object.keys(R);
+const canConsult=()=>!custom()||ACTIVE_PROFILE?.lecture===true;
+const canReadAny=()=>canConsult()&&profileRubrics().length>0;
+const canOpen=(r)=>!custom()||(profileRubrics().includes(r)&&(canConsult()||ACTIVE_PROFILE?.saisie||ACTIVE_PROFILE?.gestion));
+const canCal=()=>custom()?ACTIVE_PROFILE?.calendrier===true:["admin","ia","pl"].includes(P);
+const can=(r,i)=>allData()||(custom()?ACTIVE_PROFILE?.saisie===true&&profileRubrics().includes(r)&&i===ME?.ief:pt()=="b"?pv()==r:own()?ownIef()==i:false);
+const canV=(r,i)=>allData()||(custom()?ACTIVE_PROFILE?.gestion===true&&profileRubrics().includes(r)&&i===ME?.ief:pt()=="b"?pv()==r:pt()=="i"?pv()==i:false);
+const canVany=r=>allData()||(custom()?ACTIVE_PROFILE?.gestion===true&&profileRubrics().includes(r):pt()=="b"?pv()==r:pt()=="i");
+const canAny=r=>allData()||(custom()?ACTIVE_PROFILE?.saisie===true&&profileRubrics().includes(r):pt()=="b"?pv()==r:own());
+const canImportAny=()=>Object.keys(R).some(r=>custom()?ACTIVE_PROFILE?.saisie===true&&profileRubrics().includes(r):canAny(r));
 const hs=s=>{let k=0;for(const ch of s)k=(k*31+ch.charCodeAt(0))|0;return (k>>>0).toString(36)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const etId=(r,i,nom)=>[r,IEF.indexOf(i),hs(nom)].join("_");
@@ -249,7 +254,7 @@ const scope=r=>{const o=[];IEF.forEach(i=>{if(F.ief&&F.ief!=i)return;units(r,i).
 const sel=(r,an)=>Object.values(D).filter(x=>GEO[x.ief]&&x.r==r&&x.an==an&&(!V||x.st=="valide")&&(!F.ief||x.ief==F.ief)&&(!F.com||x.com==F.com));
 function sm(r,L){const s={};R[r].f.forEach(f=>s[f[0]]=0);L.forEach(x=>R[r].f.forEach(f=>s[f[0]]+=+x[f[0]]||0));s.eff=s.g+s.f;return s}
 const prev=()=>AN[AN.indexOf(F.an)-1];
-const lab=p=>p=="admin"?"Administrateur":p=="ia"||p=="dir"?"Inspection d’Académie":p=="pl"?"Planificateur":p[0]=="b"?"Chargé de bureau "+(R[p.slice(2)]||{t:p.slice(2)}).t:p[0]=="a"?"Agent IEF "+p.slice(2):"Inspecteur IEF "+p.slice(2);
+const lab=(p,customName="")=>p=="admin"?"Administrateur":p=="ia"||p=="dir"?"Inspection d’Académie":p=="pl"?"Planificateur":p[0]=="c"?(customName||PROFILES.find(x=>"c:"+x.id===p)?.nom||(ACTIVE_PROFILE&&"c:"+ACTIVE_PROFILE.id===p?ACTIVE_PROFILE.nom:"Profil personnalisé")):p[0]=="b"?"Chargé de bureau "+(R[p.slice(2)]||{t:p.slice(2)}).t:p[0]=="a"?"Agent IEF "+p.slice(2):"Inspecteur IEF "+p.slice(2);
 let USER="";
 const dakarDateFormat=new Intl.DateTimeFormat("fr-SN",{timeZone:"Africa/Dakar",weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const dakarTimeFormat=new Intl.DateTimeFormat("fr-SN",{timeZone:"Africa/Dakar",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
@@ -266,9 +271,8 @@ function menu(){
  <button class="app-brand" type="button" onclick="go('home')" aria-label="Retour au tableau de bord"><span class="brand-symbol" aria-hidden="true"><svg class="senegal-flag" viewBox="0 0 90 60" focusable="false"><rect width="30" height="60" fill="#00853f"/><rect x="30" width="30" height="60" fill="#fdef42"/><rect x="60" width="30" height="60" fill="#e31b23"/><polygon points="45,15 48.5,26.5 60.5,26.5 50.8,33.6 54.5,45 45,38 35.5,45 39.2,33.6 29.5,26.5 41.5,26.5" fill="#00853f"/></svg></span><span class="app-brand-copy"><strong>IA Dakar</strong><small>Pilotage &amp; suivi</small></span></button>
  <nav class="app-nav" aria-label="Navigation principale">
  <button type="button" class="nav-link${view=="home"?" on":""}"${view=="home"?' aria-current="page"':""} onclick="go('home')">Accueil</button>
- <button type="button" class="nav-link${view=="pil"?" on":""}"${view=="pil"?' aria-current="page"':""} onclick="go('pil')">Pilotage</button>
- <button type="button" class="nav-link${view=="analysis"?" on":""}"${view=="analysis"?' aria-current="page"':""} onclick="go('analysis')">Analyses</button>
- <button type="button" class="nav-link${view=="quality"?" on":""}"${view=="quality"?' aria-current="page"':""} onclick="go('quality')">Qualité</button>
+ ${canReadAny()||canCal()?`<button type="button" class="nav-link${view=="pil"?" on":""}"${view=="pil"?' aria-current="page"':""} onclick="go('pil')">Pilotage</button>`:""}
+ ${canReadAny()?`<button type="button" class="nav-link${view=="analysis"?" on":""}"${view=="analysis"?' aria-current="page"':""} onclick="go('analysis')">Analyses</button><button type="button" class="nav-link${view=="quality"?" on":""}"${view=="quality"?' aria-current="page"':""} onclick="go('quality')">Qualité</button>`:""}
  ${canImportAny()?`<button type="button" class="nav-link${view=="import"?" on":""}"${view=="import"?' aria-current="page"':""} onclick="go('import')">Importer</button>`:""}
  ${pt()=="i"?`<button type="button" class="nav-link${view=="users"?" on":""}"${view=="users"?' aria-current="page"':""} onclick="go('users')">Utilisateurs IEF</button>`:""}
  ${ADM()?`<button type="button" class="nav-link${view=="adm"?" on":""}"${view=="adm"?' aria-current="page"':""} onclick="go('adm')">Administration</button>`:""}
@@ -298,7 +302,7 @@ function chart(ser){
 function spark(v){const mx=Math.max(1,...v),W=120,H=44,x=k=>8+k*(W-16)/2,y=t=>H-8-t/mx*(H-16);return `<svg viewBox="0 0 ${W} ${H}" class="sp"><polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${v.map((t,k)=>x(k)+","+y(t)).join(" ")}"/>${v.map((t,k)=>`<circle cx="${x(k)}" cy="${y(t)}" r="3.5" fill="currentColor"/>`).join("")}</svg>`}
 function flt(q){document.querySelectorAll(".tile").forEach(t=>t.style.display=t.dataset.q.includes(q.toLowerCase())?"":"none")}
 function home(a){
- const ks=Object.keys(R),pa=prev(),S=r=>sm(r,sel(r,F.an));
+ const ks=profileRubrics().filter(canOpen),pa=prev(),S=r=>sm(r,sel(r,F.an));
  const tr=AN.map(an=>ks.reduce((s,r)=>s+sm(r,sel(r,an)).eff,0)),tot=tr[AN.indexOf(F.an)],pr=pa?tr[AN.indexOf(pa)]:0;
  const done=ks.reduce((s,r)=>s+scope(r).filter(([i,m])=>D[key(r,F.an,i,m)]).length,0),exp=ks.reduce((s,r)=>s+scope(r).length,0)||1;
  const g=ks.reduce((s,r)=>s+S(r).g,0),f=ks.reduce((s,r)=>s+S(r).f,0),w=v=>`<div style="width:100%">${v}</div>`;
@@ -309,7 +313,9 @@ function home(a){
  ["Analyses","Comparaisons et tendances","Ouvrir","analysis",`<div style="font-size:30px">↗</div>`,8],
  ["Qualité des données","Complétude et cohérence","Vérifier","quality",`<div style="font-size:28px">✓</div>`,9],
  ...(canImportAny()?[["Import CSV","Importer des fiches","Ouvrir","import",`<div style="font-size:28px">⇧</div>`,10]]:[]),
+ ...(!canConsult()&&canCal()?[["Calendrier","Échéances de collecte","Gérer","pil",`<div style="font-size:28px">▦</div>`,11]]:[]),
  ...(ADM()?[["Administration","Comptes et profils","Gérer","adm",`<div style="font-size:34px">⚙️</div>`,3]]:[])];
+ if(!canConsult())T.splice(0,T.length,...ks.map((r,j)=>[R[r].t,"Collecte autorisée","Ouvrir",r,`<div style="font-size:28px">↗</div>`,j]),...T.filter(x=>x[0]=="Calendrier"||x[3]=="import"||x[3]=="adm"));
  const cs=F.ief?GEO[F.ief]:[...new Set(IEF.flatMap(i=>GEO[i]))];
  a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Vue d’ensemble · suivi académique</p><h1>Tableau de bord</h1><p class="sub">Collecte, indicateurs et suivi des établissements de l’Académie.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>Année scolaire <strong>${esc(F.an)}</strong></div></div>
  <div class="bw"><div class="tabs">${AN.map(x=>`<span class="tab${x==F.an?" on":""}" onclick="sf('an','${x}')">${x}</span>`).join("")}</div>
@@ -319,7 +325,11 @@ function home(a){
  <div class="tg">${T.map(([t,s,v,gv,vis,c])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" style="color:${COL[c%4]}" onclick="go('${gv}')"><div class="th">${vis}</div><div class="tv">${v}</div><div class="tt">${t}</div><div class="ts">${s}</div></div>`).join("")}</div></div>
  <div class="row" style="margin-top:16px"><button class="btn s" onclick="demoOn()">${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
 }
-function render(){const a=$("#app");if(view=="home")return home(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="users")return teamUsers(a);if(view=="quality")return quality(a);if(view=="analysis")return analysis(a);if(view=="import")return importView(a);return rub(a,view)}
+function render(){
+ const a=$("#app");
+ if((view=="analysis"||view=="quality")&&!canReadAny()||view=="pil"&&!canReadAny()&&!canCal()||view=="import"&&!canImportAny()||Object.hasOwn(R,view)&&!canOpen(view)){a.innerHTML='<div class="card"><p class="no">Votre profil ne permet pas d’accéder à cette rubrique.</p></div>';return}
+ if(view=="home")return home(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="users")return teamUsers(a);if(view=="quality")return quality(a);if(view=="analysis")return analysis(a);if(view=="import")return importView(a);return rub(a,view)
+}
 function delta(v,p,inv){if(!isFinite(v)||!isFinite(p)||!p)return"";const d=v-p,g=d>0!=!!inv;return` <span class="${d==0?"":g?"up":"dn"}">${d>0?"▲":d<0?"▼":"="} ${fx(Math.abs(d))}</span>`}
 function dataQualityIssues(r,x){
  const issues=[];
@@ -327,18 +337,18 @@ function dataQualityIssues(r,x){
  return issues.concat(importRecordIssues(r,x));
 }
 function quality(a){
- const years=F.an,ies=F.ief?[F.ief]:IEF,records=Object.values(D).filter(x=>x.an==years&&ies.includes(x.ief));
+ const years=F.an,ies=F.ief?[F.ief]:IEF,rubriques=profileRubrics(),records=Object.values(D).filter(x=>x.an==years&&ies.includes(x.ief));
  const anomalies=records.flatMap(x=>dataQualityIssues(x.r,x).map(message=>({x,message})));
  const pending=records.filter(x=>x.st!="valide").length,missing=[];
  let expected=0,received=0;
- for(const r of Object.keys(R))for(const ief of ies)for(const com of units(r,ief)){
+ for(const r of rubriques)for(const ief of ies)for(const com of units(r,ief)){
   expected++;const item=D[key(r,years,ief,com)];if(item)received++;else missing.push({r,ief,com});
  }
  const pct=expected?Math.round(received/expected*100):0;
- const coverage=ies.map(ief=>{const values=Object.keys(R).map(r=>{const list=units(r,ief),done=list.filter(com=>D[key(r,years,ief,com)]).length;return`${done}/${list.length}`});return`<tr><td>${esc(ief)}</td>${values.map(v=>`<td>${v}</td>`).join("")}</tr>`}).join("");
+ const coverage=ies.map(ief=>{const values=rubriques.map(r=>{const list=units(r,ief),done=list.filter(com=>D[key(r,years,ief,com)]).length;return`${done}/${list.length}`});return`<tr><td>${esc(ief)}</td>${values.map(v=>`<td>${v}</td>`).join("")}</tr>`}).join("");
  a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Traitement · qualité des données</p><h1>Qualité et complétude</h1><p class="sub">Repérez les fiches manquantes, les valeurs incohérentes et les validations en attente.</p></div></div>${bar()}
  <div class="grid"><div class="card"><h3>Complétude de la collecte</h3><div class="big">${pct}%</div><div class="sm">${received} fiche(s) reçue(s) sur ${expected} attendue(s)</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="card"><h3>À valider</h3><div class="big">${n(pending)}</div><div class="sm">Fiches saisies non validées</div></div><div class="card"><h3>Incohérences détectées</h3><div class="big">${n(anomalies.length)}</div><div class="sm">Sur ${n(records.length)} fiche(s) de ${years}</div></div></div>
- <div class="card tw"><h2>Suivi de la collecte par IEF</h2><table><thead><tr><th>IEF</th>${Object.keys(R).map(r=>`<th>${esc(R[r].t)}</th>`).join("")}</tr></thead><tbody>${coverage}</tbody></table></div>
+ <div class="card tw"><h2>Suivi de la collecte par IEF</h2><table><thead><tr><th>IEF</th>${rubriques.map(r=>`<th>${esc(R[r].t)}</th>`).join("")}</tr></thead><tbody>${coverage}</tbody></table></div>
  <div class="card tw"><h2>Fiches avec incohérences</h2>${anomalies.length?`<table><thead><tr><th>Rubrique</th><th>Année</th><th>IEF</th><th>Unité</th><th>Anomalie</th></tr></thead><tbody>${anomalies.slice(0,100).map(({x,message})=>`<tr><td>${esc(R[x.r].t)}</td><td>${esc(x.an)}</td><td>${esc(x.ief)}</td><td>${esc(x.com)}</td><td class="no">${esc(message)}</td></tr>`).join("")}</tbody></table>${anomalies.length>100?`<p class="note">Affichage limité aux 100 premières anomalies.</p>`:""}`:'<p class="ok">Aucune incohérence détectée dans les fiches de cette période.</p>'}</div>
  <div class="card tw"><h2>Fiches manquantes (${missing.length})</h2>${missing.length?`<table><thead><tr><th>Rubrique</th><th>IEF</th><th>Commune / établissement attendu</th></tr></thead><tbody>${missing.slice(0,100).map(x=>`<tr><td>${esc(R[x.r].t)}</td><td>${esc(x.ief)}</td><td>${esc(x.com)}</td></tr>`).join("")}</tbody></table>${missing.length>100?`<p class="note">Affichage limité aux 100 premières lignes.</p>`:""}`:'<p class="ok">Toutes les unités attendues ont transmis une fiche.</p>'}</div>`;
 }
@@ -354,13 +364,14 @@ function analysisComparison(r,metric){
  });
 }
 function analysis(a){
- if(!Object.hasOwn(R,ANALYSIS_R))ANALYSIS_R=Object.keys(R)[0];
+ const rubriques=profileRubrics();
+ if(!rubriques.includes(ANALYSIS_R))ANALYSIS_R=rubriques[0]||Object.keys(R)[0];
  const r=ANALYSIS_R,metrics=analysisMetricList(r),metric=metrics.find(x=>x.id==ANALYSIS_METRIC)||metrics[0],rows=analysisComparison(r,metric),selectedIEF=F.ief?[F.ief]:IEF;
  const series=selectedIEF.map(ief=>({n:ief,v:AN.map(year=>sm(r,analysisRecords(r,year,ief)).eff)}));
  const total=rows.reduce((sum,x)=>sum+(analysisRecords(r,F.an,x.ief).length?sm(r,analysisRecords(r,F.an,x.ief)).eff:0),0);
  const received=rows.reduce((sum,x)=>sum+x.submitted,0),expected=rows.reduce((sum,x)=>sum+x.expected,0),pct=expected?Math.round(received/expected*100):0;
  a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Analyse · comparaison territoriale</p><h1>Analyses comparatives</h1><p class="sub">Comparez les effectifs et les indicateurs par IEF et par année scolaire.</p></div></div>${bar()}
- <div class="card analysis-controls"><div><label for="analysis-rubrique">Rubrique</label><select id="analysis-rubrique" onchange="ANALYSIS_R=this.value;ANALYSIS_METRIC='eff';render()">${Object.keys(R).map(k=>`<option value="${k}"${k==r?" selected":""}>${esc(R[k].t)}</option>`).join("")}</select></div><div><label for="analysis-indicator">Indicateur à comparer</label><select id="analysis-indicator" onchange="ANALYSIS_METRIC=this.value;render()">${metrics.map(x=>`<option value="${x.id}"${x.id==metric.id?" selected":""}>${esc(x.label)}</option>`).join("")}</select></div></div>
+ <div class="card analysis-controls"><div><label for="analysis-rubrique">Rubrique</label><select id="analysis-rubrique" onchange="ANALYSIS_R=this.value;ANALYSIS_METRIC='eff';render()">${rubriques.map(k=>`<option value="${k}"${k==r?" selected":""}>${esc(R[k].t)}</option>`).join("")}</select></div><div><label for="analysis-indicator">Indicateur à comparer</label><select id="analysis-indicator" onchange="ANALYSIS_METRIC=this.value;render()">${metrics.map(x=>`<option value="${x.id}"${x.id==metric.id?" selected":""}>${esc(x.label)}</option>`).join("")}</select></div></div>
  <div class="grid"><div class="card"><h3>Effectif consolidé</h3><div class="big">${n(total)}</div><div class="sm">${esc(R[r].t)} · ${esc(F.an)}</div></div><div class="card"><h3>Complétude de la collecte</h3><div class="big">${pct}%</div><div class="sm">${received} fiche(s) reçue(s) sur ${expected}</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>
  <div class="card"><h2>Évolution de l’effectif par IEF</h2>${chart(series)}</div>
  <div class="card tw"><div class="report-heading"><h2>Comparaison par IEF — ${esc(metric.label)}</h2><button class="btn s" type="button" onclick="exportAnalysis()">Exporter le rapport CSV</button></div><table><thead><tr><th>IEF</th><th>${esc(F.an)}</th><th>${esc(prev()||"Année précédente")}</th><th>Évolution</th><th>Fiches reçues</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.ief)}</td><td><b>${fx(x.value,metric.digits)}</b></td><td>${fx(x.prior,metric.digits)}</td><td>${Number.isFinite(x.delta)?`${x.delta>0?"▲":x.delta<0?"▼":"="} ${fx(Math.abs(x.delta),metric.digits)}`:"—"}</td><td>${x.submitted}/${x.expected}</td></tr>`).join("")}</tbody></table></div>`;
@@ -371,28 +382,38 @@ function exportAnalysis(){
 }
 function rub(a,r){
  const c=R[r],pa=prev(),s=sm(r,sel(r,F.an)),q=sm(r,sel(r,pa));
- const ed=canAny(r),i0=own()?pv():(F.ief||IEF[0]);
+ const ed=canAny(r),i0=own()?ownIef():(F.ief||IEF[0]);
  a.innerHTML=`<h1>${c.t}</h1><p class="sub">${c.d} · collecte et indicateurs</p>${bar()}${calLine(r)}
  <div class="grid"><div class="card"><h3>Effectif total</h3><div class="big">${n(s.eff)}</div><div class="sm">${pa?pa+" : "+n(q.eff):""}</div></div>
  ${c.i.map(([l,f,d])=>{const v=f(s),p=f(q);return`<div class="card"><h3>${l}</h3><div class="big">${fx(v,d||1)}</div><div class="sm">${pa?pa+" : "+fx(p,d||1):""}${delta(v,p,/redoubl|abandon|par (classe|enseignant|éducateur|facilitateur)/i.test(l))}</div></div>`}).join("")}</div>
  <div class="card"><h2>Évolution de l’effectif</h2>${chart([{n:"Effectif — "+(F.com||F.ief||"Académie"),v:AN.map(an=>sm(r,sel(r,an)).eff)}])}</div>
  ${canVany(r)&&c.u?regCard(r):""}
  ${ed?`<div class="card"><h2>Saisie des données</h2><form id="fm" onsubmit="return add(event,'${r}')"><div><label>Année</label><select name="an">${AN.map(a=>`<option${a==F.an?" selected":""}>${a}</option>`).join("")}</select></div>
- <div><label>IEF</label><select name="ief" onchange="fc(this.form,'${r}')">${(own()?[pv()]:IEF).map(i=>`<option${i==i0?" selected":""}>${i}</option>`).join("")}</select></div>
+ <div><label>IEF</label><select name="ief" onchange="fc(this.form,'${r}')">${(own()?[ownIef()]:IEF).map(i=>`<option${i==i0?" selected":""}>${i}</option>`).join("")}</select></div>
  <div><label>${c.u||"Commune"}</label><select name="com">${units(r,i0).map(x=>`<option${x==F.com?" selected":""}>${esc(x)}</option>`).join("")}</select></div>
- ${c.f.map(f=>`<div><label>${f[1]}</label><input type="number" min="0" name="${f[0]}" required></div>`).join("")}<button class="btn">Enregistrer</button></form><div id="msg"></div></div>`:`<p class="note">Profil en consultation : la saisie est réservée aux IEF et aux bureaux concernés.</p>`}
+ ${c.f.map(f=>`<div><label>${f[1]}</label><input type="number" min="0" name="${f[0]}" required></div>`).join("")}<button class="btn">Enregistrer</button></form><div id="msg"></div></div>`:`<p class="note">${custom()&&ACTIVE_PROFILE?.gestion?"Profil de validation : vous pouvez valider ou supprimer les fiches de votre périmètre.":"Profil en consultation : la saisie est réservée aux profils autorisés."}</p>`}
  <div class="row"><button class="btn s" onclick="csv('${r}')">Exporter en CSV</button></div>
  <div class="card tw"><table><thead><tr><th>IEF</th><th>${c.u||"Commune"}</th>${c.f.map(f=>`<th>${f[1]}</th>`).join("")}<th>Effectif</th><th>Statut</th><th></th></tr></thead><tbody>
  ${scope(r).map(([i,m])=>{const k=key(r,F.an,i,m),x=D[k];return x?`<tr><td>${i}</td><td>${esc(m)}</td>${c.f.map(f=>`<td>${n(x[f[0]])}</td>`).join("")}<td><b>${n((+x.g||0)+(+x.f||0))}</b></td><td>${stat(x)}</td><td>${can(r,i)&&(x.st!="valide"||canV(r,i))?`<a class="l" onclick="fill('${r}','${k}')">modifier</a>`:""}${canV(r,i)?`<a class="l" onclick="setSt('${k}','${x.st=="valide"?"saisi":"valide"}')">${x.st=="valide"?"invalider":"valider"}</a><a class="l no" onclick="del('${k}')">retirer</a>`:""}${dl(r,i,m)}</td></tr>`:`<tr><td>${i}</td><td>${esc(m)}</td><td colspan="${c.f.length+2}" class="no">Non transmis</td><td>${dl(r,i,m)}</td></tr>`}).join("")}</tbody></table></div>`;
 }
 const dl=(r,i,m)=>R[r].u&&canV(r,i)?`<a class="l no" title="Supprimer l’établissement" data-n="${esc(m)}" onclick="delE('${r}','${i}',this.dataset.n)">supprimer</a>`:"";
-const regCard=r=>{const u=R[r].u;return `<div class="card"><h2>${u}s de l’académie</h2><form onsubmit="return addE(event,'${r}')"><div><label>IEF</label><select name="ief">${(own()?[pv()]:IEF).map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select></div><div style="grid-column:span 2"><label>Noms (un par ligne ; coller une liste pour importer)</label><textarea name="noms" rows="3" placeholder="Un nom de ${u.toLowerCase()} par ligne"></textarea></div><button class="btn">Ajouter</button></form><div class="note" id="msg2"></div></div>`};
+const regCard=r=>{const u=R[r].u;return `<div class="card"><h2>${u}s de l’académie</h2><form onsubmit="return addE(event,'${r}')"><div><label>IEF</label><select name="ief">${(own()?[ownIef()]:IEF).map(i=>`<option${i==F.ief?" selected":""}>${i}</option>`).join("")}</select></div><div style="grid-column:span 2"><label>Noms (un par ligne ; coller une liste pour importer)</label><textarea name="noms" rows="3" placeholder="Un nom de ${u.toLowerCase()} par ligne"></textarea></div><button class="btn">Ajouter</button></form><div class="note" id="msg2"></div></div>`};
 const stat=x=>x.st=="valide"?'<span class="ok">Validé</span>':'<span class="tag">Saisi</span>';
 async function setSt(k,st){const x=D[k];if(!x||demo)return;if(!await put({...x,st}))D[k]=x;render()}
-const today=()=>new Date().toISOString().slice(0,10),fd8=d=>d.split("-").reverse().join("/"),canCal=()=>["admin","ia","pl"].includes(P);
-const calLine=r=>{const c=CAL[F.an+"_"+r];return c?`<p class="note">Date limite de collecte : <b>${fd8(c.date)}</b>${c.date<today()?' <span class="no">— échéance dépassée</span>':""}</p>`:""};
-function calCard(ks,done){return `<div class="card tw"><h2>Calendrier de collecte · ${F.an}</h2><table><thead><tr><th>Rubrique</th><th>Date limite</th><th>Fiches reçues</th><th>Situation</th></tr></thead><tbody>${ks.map(r=>{const c=CAL[F.an+"_"+r],d=done(r),e=scope(r).length,late=c&&c.date<today()&&d<e;return`<tr><td>${R[r].t}</td><td>${canCal()&&!demo?`<input type="date" style="width:auto" value="${c?c.date:""}" onchange="setCal('${r}',this.value)">`:c?fd8(c.date):"—"}</td><td>${d}/${e}</td><td class="${late?"no":d==e&&e?"ok":""}">${late?"En retard":d==e&&e?"Complet":c?"En cours":"Non planifié"}</td></tr>`}).join("")}</tbody></table></div>`}
-async function setCal(r,v){if(demo||!canCal()||!/^\d{4}-\d{2}-\d{2}$/.test(v))return;const x={id:F.an+"_"+r,an:F.an,r,date:v};try{await api("PUT","cal/"+x.id,x);CAL[x.id]={...x,ts:Date.now()}}catch(e){}render()}
+const today=()=>new Date().toISOString().slice(0,10),fd8=d=>d.split("-").reverse().join("/");
+const calKey=(an,r)=>F.ief?`${an}_${r}_${IEF.indexOf(F.ief)}`:`${an}_${r}`;
+const calFor=(an,r)=>CAL[calKey(an,r)]||(!custom()&&F.ief?CAL[`${an}_${r}`]:null);
+const calLine=r=>{const c=calFor(F.an,r);return c?`<p class="note">Date limite de collecte : <b>${fd8(c.date)}</b>${c.date<today()?' <span class="no">— échéance dépassée</span>':""}</p>`:""};
+function calCard(ks,done){
+ const details=canReadAny();
+ return `<div class="card tw"><h2>Calendrier de collecte · ${F.an}${F.ief?" · "+esc(F.ief):""}</h2>${CAL_ERR?`<p class="no" role="alert">${esc(CAL_ERR)}</p>`:""}<table><thead><tr><th>Rubrique</th><th>Date limite</th>${details?"<th>Fiches reçues</th><th>Situation</th>":""}</tr></thead><tbody>${ks.map(r=>{const c=calFor(F.an,r),d=done(r),e=scope(r).length,late=c&&c.date<today()&&d<e;return`<tr><td>${R[r].t}</td><td>${canCal()&&!demo?`<input type="date" style="width:auto" value="${c?c.date:""}" onchange="setCal('${r}',this.value)">`:c?fd8(c.date):"—"}</td>${details?`<td>${d}/${e}</td><td class="${late?"no":d==e&&e?"ok":""}">${late?"En retard":d==e&&e?"Complet":c?"En cours":"Non planifié"}</td>`:""}</tr>`}).join("")}</tbody></table></div>`;
+}
+async function setCal(r,v){
+ if(demo||!canCal()||!/^\d{4}-\d{2}-\d{2}$/.test(v))return;
+ const ief=F.ief||"",id=ief?`${F.an}_${r}_${IEF.indexOf(ief)}`:`${F.an}_${r}`,x={id,an:F.an,r,date:v,...(ief?{ief}:{})};
+ try{await api("PUT","cal/"+x.id,x);CAL[x.id]={...x,ts:Date.now()};CAL_ERR=""}catch(e){CAL_ERR="Échec de la mise à jour du calendrier : "+e.message}
+ render();
+}
 function syncAccountIef(field){
  const form=field.form,profile=form.pf.value;
  if(field.name=="pf"){const match=/^([ia]):(.+)$/.exec(profile);if(match)form.ief.value=match[2];return}
@@ -401,21 +422,45 @@ function syncAccountIef(field){
 function adm(a){
  if(!ADM()){go("home");return}
  const L=Object.values(USERS).sort((x,y)=>String(x.email).localeCompare(String(y.email)));
- const opts=s=>`${s?"":'<option value="" disabled selected>Choisir un profil</option>'}${["admin","ia","pl",...IEF.map(i=>"i:"+i),...IEF.map(i=>"a:"+i),...Object.keys(R).map(r=>"b:"+r)].map(v=>`<option value="${esc(v)}"${v==s?" selected":""}>${esc(lab(v))}</option>`).join("")}`;
+ const opts=s=>`${s?"":'<option value="" disabled selected>Choisir un profil</option>'}${["admin","ia","pl",...IEF.map(i=>"i:"+i),...IEF.map(i=>"a:"+i),...Object.keys(R).map(r=>"b:"+r),...PROFILES.map(x=>"c:"+x.id)].map(v=>`<option value="${esc(v)}"${v==s?" selected":""}>${esc(lab(v))}</option>`).join("")}`;
+ const rights=[["lecture","Consultation des données et analyses"],["saisie","Saisie et modification"],["gestion","Validation, suppression et registre"],["calendrier","Gestion du calendrier de collecte (IEF rattachée uniquement)"]];
  a.innerHTML=`<h1>Administration</h1><p class="sub">Création des comptes, mots de passe et droits. L’administrateur et l’Inspection d’Académie ont tous les droits sur les données ; seul l’administrateur gère les comptes.</p>
  <div class="card"><h2>Créer un compte</h2><form onsubmit="return addUser(event)"><div><label>Prénom</label><input name="prenom" autocomplete="given-name" maxlength="80" required></div><div><label>Nom</label><input name="nom" autocomplete="family-name" maxlength="80" required></div><div><label>Adresse e-mail</label><input name="em" type="email" autocomplete="email" maxlength="254" required></div><div><label>IEF rattachée</label><select name="ief" required onchange="syncAccountIef(this)"><option value="" disabled selected>Choisir une IEF</option>${IEF.map(i=>`<option value="${esc(i)}">${esc(i)}</option>`).join("")}</select></div><div><label>Numéro de téléphone</label><input name="telephone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+221 77 123 45 67" required></div><div><label>Mot de passe (8 caractères min.)</label><input name="pw" type="password" autocomplete="new-password" minlength="8" required></div><div><label>Profil (droits)</label><select name="pf" required onchange="syncAccountIef(this)">${opts("")}</select></div><button class="btn" type="submit">Créer</button></form><div class="note">${esc(ADMMSG)}</div></div>
+ <div class="card"><h2>Créer un profil personnalisé</h2><p class="note">Les droits ne s’appliquent qu’aux rubriques choisies et à l’IEF rattachée au compte. La gestion des comptes reste réservée à l’administrateur.</p><form onsubmit="return addProfile(event)"><div><label>Nom du profil</label><input name="nom" maxlength="80" required></div><div style="grid-column:1/-1"><label>Rubriques autorisées</label><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">${Object.keys(R).map(r=>`<label style="display:flex;align-items:center;gap:8px"><input style="width:auto" type="checkbox" name="rubriques" value="${r}">${esc(R[r].t)}</label>`).join("")}</div></div><div style="grid-column:1/-1"><label>Droits</label><div style="display:grid;gap:8px">${rights.map(([key,label])=>`<label style="display:flex;align-items:center;gap:8px"><input style="width:auto" type="checkbox" name="${key}">${label}</label>`).join("")}</div></div><button class="btn" type="submit">Créer le profil</button></form><p class="note" role="status">${esc(PROFILE_ERR||PROFILE_MSG)}</p></div>
+ <div class="card tw"><h2>Profils personnalisés (${PROFILES.length})</h2>${PROFILES.length?`<table><thead><tr><th>Profil</th><th>Rubriques</th><th>Droits</th><th>Comptes</th><th></th></tr></thead><tbody>${PROFILES.map(p=>`<tr><td>${esc(p.nom)}</td><td>${p.rubriques.map(r=>esc(R[r]?.t||r)).join(", ")}</td><td>${rights.filter(([key])=>p[key]).map(([,label])=>esc(label)).join(", ")||"—"}</td><td>${p.utilisateurs}</td><td>${p.utilisateurs?'<span class="note">Attribué</span>':`<a class="l no" onclick="deleteProfile(${p.id})">supprimer</a>`}</td></tr>`).join("")}</tbody></table>`:'<p class="note">Aucun profil personnalisé.</p>'}</div>
  <div class="card tw"><h2>Comptes (${L.length})</h2><table><thead><tr><th>Nom complet</th><th>E-mail</th><th>Téléphone</th><th>IEF rattachée</th><th>Profil</th><th>Statut</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc([u.prenom,u.nom].filter(Boolean).join(" ")||"—")}</td><td>${esc(u.email)}</td><td>${esc(u.telephone||"—")}</td><td>${esc(u.ief||"—")}</td><td><select style="width:auto" ${u.id==ME.id?"disabled":""} onchange="setProf(${u.id},this.value)">${opts(u.profil)}</select></td><td class="${u.actif?"ok":"no"}">${u.actif?"Actif":"Désactivé"}</td><td><a class="l" onclick="setPw(${u.id})">définir le mot de passe</a>${u.id==ME.id?"(vous)":`<a class="l" onclick="patchUser(${u.id},{actif:${!u.actif}},'${u.actif?"Compte désactivé.":"Compte réactivé."}')">${u.actif?"désactiver":"réactiver"}</a><a class="l no" data-e="${esc(u.email)}" onclick="delUser(${u.id},this.dataset.e)">supprimer</a>`}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function teamUsers(a){
  if(pt()!="i"){go("home");return}
  const ief=pv(),L=Object.values(USERS).filter(u=>u.ief===ief).sort((x,y)=>String(x.email).localeCompare(String(y.email)));
- a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Équipe · consultation</p><h1>Utilisateurs de ${esc(ief)}</h1><p class="sub">Comptes rattachés à votre IEF. Cette liste est en lecture seule ; la gestion des comptes reste réservée à l’administrateur.</p></div></div>${USER_ERR?`<p class="no" role="alert">${esc(USER_ERR)}</p>`:L.length?`<div class="card tw"><table><thead><tr><th>Nom complet</th><th>E-mail</th><th>Téléphone</th><th>IEF rattachée</th><th>Profil</th><th>Statut</th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc([u.prenom,u.nom].filter(Boolean).join(" ")||"—")}</td><td>${esc(u.email)}</td><td>${esc(u.telephone||"—")}</td><td>${esc(u.ief)}</td><td>${esc(lab(u.profil))}</td><td class="${u.actif?"ok":"no"}">${u.actif?"Actif":"Désactivé"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="card"><p>Aucun utilisateur n’est rattaché à cette IEF.</p></div>'}`;
+ a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Équipe · consultation</p><h1>Utilisateurs de ${esc(ief)}</h1><p class="sub">Comptes rattachés à votre IEF. Cette liste est en lecture seule ; la gestion des comptes reste réservée à l’administrateur.</p></div></div>${USER_ERR?`<p class="no" role="alert">${esc(USER_ERR)}</p>`:L.length?`<div class="card tw"><table><thead><tr><th>Nom complet</th><th>E-mail</th><th>Téléphone</th><th>IEF rattachée</th><th>Profil</th><th>Statut</th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc([u.prenom,u.nom].filter(Boolean).join(" ")||"—")}</td><td>${esc(u.email)}</td><td>${esc(u.telephone||"—")}</td><td>${esc(u.ief)}</td><td>${esc(lab(u.profil,u.custom_profile_name))}</td><td class="${u.actif?"ok":"no"}">${u.actif?"Actif":"Désactivé"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="card"><p>Aucun utilisateur n’est rattaché à cette IEF.</p></div>'}`;
 }
 async function addUser(e){
  e.preventDefault();const f=e.target;
  try{await api("POST","users",{prenom:f.prenom.value.trim(),nom:f.nom.value.trim(),email:f.em.value.trim(),ief:f.ief.value,telephone:f.telephone.value.trim(),password:f.pw.value,profil:f.pf.value});ADMMSG="Compte créé : "+f.em.value.trim()+". Transmettez-lui son mot de passe.";f.reset()}
  catch(err){ADMMSG="Échec : "+err.message}
  await loadUsers();render();return false;
+}
+async function loadProfiles(){
+ if(!ADM())return;
+ try{PROFILES=(await api("GET","profiles")).profiles;PROFILE_ERR=""}
+ catch(e){PROFILES=[];PROFILE_ERR="Impossible de charger les profils personnalisés."}
+ if(ADM()&&view=="adm"&&!document.activeElement?.closest("form"))render();
+}
+async function addProfile(e){
+ e.preventDefault();const f=e.target,rubriques=[...f.querySelectorAll('input[name="rubriques"]:checked')].map(x=>x.value);
+ const body={nom:f.nom.value.trim(),rubriques};
+ ["lecture","saisie","gestion","calendrier"].forEach(k=>body[k]=f.elements[k].checked);
+ try{await api("POST","profiles",body);PROFILE_MSG="Profil créé.";PROFILE_ERR="";f.reset()}
+ catch(err){PROFILE_MSG="Échec : "+err.message;PROFILE_ERR=""}
+ await loadProfiles();render();return false;
+}
+async function deleteProfile(id){
+ const nom=PROFILES.find(p=>p.id===id)?.nom||"ce profil";
+ if(!confirm("Supprimer le profil « "+nom+" » ?"))return;
+ try{await api("DELETE","profiles/"+id);PROFILE_MSG="Profil supprimé.";PROFILE_ERR=""}
+ catch(err){PROFILE_MSG="Échec : "+err.message;PROFILE_ERR=""}
+ await loadProfiles();await loadUsers();render();
 }
 async function patchUser(id,b,msg){try{await api("PATCH","users/"+id,b);ADMMSG=msg}catch(err){ADMMSG="Échec : "+err.message}await loadUsers();render()}
 const setProf=(id,v)=>patchUser(id,{profil:v,...(/^[ia]:/.test(v)?{ief:v.slice(2)}:{})},"Profil modifié.");
@@ -576,8 +621,9 @@ async function executeImport(){
  IMPORT_PREVIEW=[];await sync();render();
 }
 function pil(a){
- const ks=Object.keys(R),pa=prev();
+ const ks=profileRubrics().filter(r=>canOpen(r)||canCal()),pa=prev();
  const done=r=>scope(r).filter(([i,m])=>D[key(r,F.an,i,m)]).length,tot=ks.reduce((s,r)=>s+done(r),0),exp=ks.reduce((s,r)=>s+scope(r).length,0)||1;
+ if(!canConsult()){a.innerHTML=`<h1>Calendrier de collecte</h1><p class="sub">Échéances de votre IEF · ${F.an}</p>${bar()}${calCard(ks,done)}`;return}
  a.innerHTML=`<h1>Pilotage</h1><p class="sub">Vue consolidée de l’Académie de Dakar · ${F.an}</p>${bar()}
  <div class="grid"><div class="card"><h3>Complétude de la collecte</h3><div class="big">${fx(tot/exp*100,0)}%</div><div class="bar"><i style="width:${tot/exp*100||0}%"></i></div><div class="sm">${tot} / ${exp} fiches commune</div></div>
  ${ks.map(r=>`<div class="card"><h3>${R[r].t}</h3><div class="big">${n(sm(r,sel(r,F.an)).eff)}</div><div class="sm">effectif · parité ${fx(sm(r,sel(r,F.an)).f/sm(r,sel(r,F.an)).g,2)}</div></div>`).join("")}</div>
@@ -605,16 +651,16 @@ async function sync(){
   j.etab.forEach(x=>{ch=1;if(x.deleted)delete Eo[x.id];else Eo[x.id]=x});
   j.cal.forEach(x=>{ch=1;CAL[x.id]=x});
   if((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))loadUsers();
-  if(ch&&(!document.activeElement||!document.activeElement.closest("#fm")))render()}catch(e){}
+  if(ch&&!document.activeElement?.closest("form"))render()}catch(e){}
 }
 async function loadUsers(){
  if(!ADM()&&pt()!="i")return;
  try{const j=await api("GET","users");USERS=Object.fromEntries(j.users.map(u=>[u.id,u]));USER_ERR=""}
  catch(e){USERS={};USER_ERR="Impossible de charger les utilisateurs de votre IEF."}
- if((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))render();
+ if(((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))&&!document.activeElement?.closest("form"))render();
 }
-function start(m){ME=m;USER=m.email;P=m.profil;F={an:CUR,ief:own()?pv():"",com:""};view="home";demo=false;D={};Eo={};CAL={};USERS={};USER_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM()||pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
-function showLogin(){clearInterval(tm);ME=null;USER="";D={};Eo={};CAL={};USERS={};USER_ERR="";delete document.body.dataset.in}
+function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};view="home";demo=false;D={};Eo={};CAL={};USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
+function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";D={};Eo={};CAL={};USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
 async function logout(){try{await api("POST","logout")}catch(e){}showLogin()}
 $("#lf").onsubmit=async e=>{e.preventDefault();$("#lmsg").textContent="";try{start(await api("POST","login",{email:$("#le").value.trim(),password:$("#lp").value}));$("#lp").value=""}catch(err){$("#lmsg").textContent=err.message}};
 api("GET","me").then(start).catch(showLogin);

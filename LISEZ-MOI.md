@@ -64,8 +64,11 @@ Tuile **Administration** de l'accueil : l'administrateur crée les comptes avec 
 | `i:<IEF>` | Inspecteur de l'IEF | Saisie, **validation**, suppression, registre des établissements et consultation des utilisateurs rattachés à son IEF |
 | `a:<IEF>` | Agent de l'IEF | Saisie et modification (fiches non validées) pour son IEF |
 | `b:<rubrique>` | Chargé de bureau | Saisie, validation, suppression, registre de sa rubrique, pour toutes les IEF |
+| `c:<id>` | Profil personnalisé | Droits choisis par l'administrateur sur les rubriques autorisées, limités à l'IEF rattachée ; aucun accès à la gestion des comptes |
 
 Circuit : l'agent saisit (« Saisi ») → l'inspecteur de l'IEF, l'Inspection d'Académie ou le chargé de bureau **valide** (« Validé », verrouillée pour les agents). L'administrateur ne peut pas modifier son propre profil ni sa propre activation (créer un second administrateur).
+
+Dans **Administration**, l'administrateur peut créer un profil personnalisé en sélectionnant les rubriques et les droits de consultation, saisie/modification, validation/suppression/registre et calendrier. Les échéances personnalisées sont propres à l'IEF rattachée. Un profil ne peut être supprimé tant qu'il est attribué à un compte.
 
 ### Collecte, qualité et analyse
 - **Importer** : les profils autorisés, y compris l'administrateur, peuvent charger un CSV (5 Mo maximum) pour une rubrique. Téléchargez le modèle, vérifiez l'aperçu, puis confirmez : les fiches sont ajoutées au statut « Saisi » ; les doublons, fiches existantes et données invalides sont écartés.
@@ -74,11 +77,11 @@ Circuit : l'agent saisit (« Saisi ») → l'inspecteur de l'IEF, l'Inspection d
 
 ## 7. Exploitation
 - **Mise à jour du site** : modifier dans VS Code → valider → synchroniser (push) : Cloudflare redéploie seul.
-- **Évolution de la base** : ajouter un fichier `migrations/0002_….sql` puis `npm run db:distante`, ou automatiquement via GitHub (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, jeton avec la permission « D1 : Edit »).
+- **Évolution de la base** : ajouter une migration SQL avec le prochain numéro séquentiel (la dernière actuelle est `0003_custom_profiles.sql`), puis exécuter `npm run db:distante` avant de déployer le code qui l'utilise, ou appliquer les migrations automatiquement via GitHub (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, jeton avec la permission « D1 : Edit »).
 - **Sauvegarde** : `npm run sauvegarde` (fichier `sauvegarde.sql`, non versionné). Cloudflare D1 propose aussi la restauration à un instant donné (Time Travel).
 - **Si vous modifiez les rubriques ou champs** dans `public/index.html`, mettez à jour `src/config.js` (même liste) : l'API refuse les données absentes de cette liste.
 
 ## Sécurité et limites
-- Mots de passe hachés (PBKDF2-SHA256), sessions de 12 h en cookie `HttpOnly`/`Secure`/`SameSite=Strict`, blocage après 10 échecs de connexion, droits et validations vérifiés **côté serveur**. Tout compte autorisé peut lire l'ensemble des données ; seule l'écriture dépend du profil.
+- Mots de passe hachés (PBKDF2-SHA256), sessions de 12 h en cookie `HttpOnly`/`Secure`/`SameSite=Strict`, blocage après 10 échecs de connexion, droits et validations vérifiés **côté serveur**. Les profils standard conservent leurs accès existants ; les profils personnalisés sont limités côté API à leur IEF et à leurs rubriques, sans droit de gestion des comptes.
 - Dépôt GitHub **privé** recommandé. Aucun secret n'est stocké dans le dépôt.
 - Si la connexion renvoie l'erreur **1102** (dépassement du temps de calcul de l'offre gratuite lors du hachage du mot de passe), passer à l'offre Workers payante (environ 5 $/mois) : le reste de l'application fonctionne dans l'offre gratuite.

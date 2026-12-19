@@ -6,20 +6,38 @@ const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, h
 const E = (s, m) => J({ error: m }, s);
 const now = () => Date.now(), RUB = Object.keys(C.F);
 const okProfil = p => ["admin", "ia", "pl"].includes(p) || (typeof p === "string" && ((p.startsWith("b:") && RUB.includes(p.slice(2))) || (/^[ia]:/.test(p) && C.IEF.includes(p.slice(2)))));
+const customId = p => { const m = /^c:([1-9]\d*)$/.exec(p || ""); return m && Number.isSafeInteger(+m[1]) ? +m[1] : null; };
 const allData = u => u.profil === "admin" || u.profil === "ia";
 const adm = u => u.profil === "admin";
-const vr = (u, r, i) => allData(u) || u.profil === "i:" + i || u.profil === "b:" + r;
-const wr = (u, r, i) => vr(u, r, i) || u.profil === "a:" + i;                             // saisit
+const inCustomScope = (u, r, i) => !!u.custom && u.custom.ief === i && u.custom.rubriques.includes(r);
+const vr = (u, r, i) => allData(u) || (u.custom ? u.custom.gestion && inCustomScope(u, r, i) : u.profil === "i:" + i || u.profil === "b:" + r);
+const wr = (u, r, i) => allData(u) || (u.custom ? u.custom.saisie && inCustomScope(u, r, i) : vr(u, r, i) || u.profil === "a:" + i);
 const planif = u => ["admin", "ia", "pl"].includes(u.profil);
 const num = v => Number.isInteger(v) && v >= 0 && v <= 1e7;
 const idOf = (r, an, i, c) => C.U[r] ? [r, an, C.IEF.indexOf(i), C.hs(c)].join("_") : [r, an, C.IEF.indexOf(i), C.GEO[i].indexOf(c)].join("_");
 const etId = (r, i, n) => [r, C.IEF.indexOf(i), C.hs(n)].join("_");
+const calIefId = (an, r, ief) => [an, r, C.IEF.indexOf(ief)].join("_");
 const cookie = (v, age, url) => `sid=${v}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}` + (url.protocol === "https:" ? "; Secure" : "");
 
+async function customProfile(db, id, ief) {
+  const row = await db.prepare("SELECT id, nom, rubriques, lecture, saisie, gestion, calendrier FROM custom_profiles WHERE id = ?").bind(id).first();
+  if (!row || !C.IEF.includes(ief)) return null;
+  const rubriques = JSON.parse(row.rubriques);
+  if (!Array.isArray(rubriques)) throw new Error("Rubriques invalides dans le profil personnalisé");
+  return {
+    id: row.id, nom: row.nom, ief, rubriques: rubriques.filter(r => RUB.includes(r)),
+    lecture: !!row.lecture, saisie: !!row.saisie, gestion: !!row.gestion, calendrier: !!row.calendrier
+  };
+}
+async function validProfil(db, p) {
+  if (okProfil(p)) return true;
+  const id = customId(p);
+  return id !== null && !!await db.prepare("SELECT id FROM custom_profiles WHERE id = ?").bind(id).first();
+}
 async function session(db, request) {
   const tk = (request.headers.get("Cookie") || "").split(";").map(s => s.trim()).find(s => s.startsWith("sid="));
   if (!tk) return null; const th = await sha256(tk.slice(4));
-  const u = await db.prepare("SELECT u.id, u.email, u.profil FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.exp > ? AND u.actif = 1").bind(th, now()).first();
+  const u = await db.prepare("SELECT u.id, u.email, u.profil, u.ief, u.custom_profile_id FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.exp > ? AND u.actif = 1").bind(th, now()).first();
   return u ? { ...u, th } : null;
 }
 async function login(db, request, body, url) {
@@ -27,18 +45,20 @@ async function login(db, request, body, url) {
   const r = await db.prepare("SELECT n, t FROM essais WHERE ip = ?").bind(ip).first();
   if (r && t - r.t <= 9e5 && r.n >= 10) return E(429, "Trop de tentatives, réessayez dans quelques minutes.");
   const email = String(body.email || "").trim().toLowerCase(), pw = String(body.password || "");
-  const u = email ? await db.prepare("SELECT id, email, profil, hash, actif FROM users WHERE email = ?").bind(email).first() : null;
+  const u = email ? await db.prepare("SELECT id, email, profil, ief, custom_profile_id, hash, actif FROM users WHERE email = ?").bind(email).first() : null;
   const ok = u && u.actif === 1 ? await checkPw(pw, u.hash) : (await hashPw(pw), false);
   if (!ok) {
     await db.prepare("INSERT INTO essais(ip, n, t) VALUES(?, 1, ?) ON CONFLICT(ip) DO UPDATE SET n = CASE WHEN ? - t > 900000 THEN 1 ELSE n + 1 END, t = CASE WHEN ? - t > 900000 THEN ? ELSE t END").bind(ip, t, t, t, t).run();
     return E(401, "Identifiant ou mot de passe incorrect.");
   }
+  const id = customId(u.profil), profile = id === null ? null : id === u.custom_profile_id ? await customProfile(db, id, u.ief) : null;
+  if (u.profil.startsWith("c:") && !profile) return E(403, "Profil personnalisé invalide ou non rattaché à une IEF.");
   const tok = token();
   await db.batch([
     db.prepare("DELETE FROM essais WHERE ip = ?").bind(ip),
     db.prepare("DELETE FROM sessions WHERE exp < ?").bind(t),
     db.prepare("INSERT INTO sessions(token_hash, user_id, exp) VALUES(?, ?, ?)").bind(await sha256(tok), u.id, t + 12 * 36e5)]);
-  return J({ id: u.id, email: u.email, profil: u.profil }, 200, { "Set-Cookie": cookie(tok, 43200, url) });
+  return J({ id: u.id, email: u.email, profil: u.profil, ief: u.ief, customProfile: profile }, 200, { "Set-Cookie": cookie(tok, 43200, url) });
 }
 
 async function putFiche(db, u, id, b) {
@@ -46,9 +66,12 @@ async function putFiche(db, u, id, b) {
   if (!C.F[r] || !C.IEF.includes(ief) || !/^\d{4}-\d{4}$/.test(an) || typeof com !== "string" || !com || com.length > 150) return E(400, "Données invalides");
   if (!C.U[r] && !C.GEO[ief].includes(com)) return E(400, "Données invalides");
   const st = b.st === "valide" ? "valide" : "saisi";
-  if (!(st === "valide" ? vr(u, r, ief) : wr(u, r, ief))) return E(403, "Droits insuffisants");
   if (idOf(r, an, ief, com) !== id) return E(400, "Identifiant incohérent");
-  const ex = await db.prepare("SELECT st, deleted FROM fiches WHERE id = ?").bind(id).first();
+  const ex = await db.prepare("SELECT st, deleted, par FROM fiches WHERE id = ?").bind(id).first();
+  if (u.custom && u.custom.saisie && !u.custom.lecture && !u.custom.gestion && ex && (ex.deleted || ex.par !== u.email)) return E(403, "Vous ne pouvez modifier que vos propres fiches non supprimées.");
+  const canUnvalidate = st === "saisi" && ex?.st === "valide" && vr(u, r, ief);
+  const canValidate = vr(u, r, ief) && (!u.custom || (ex && !ex.deleted));
+  if (!(st === "valide" ? canValidate : wr(u, r, ief) || canUnvalidate)) return E(403, "Droits insuffisants");
   if (ex && !ex.deleted && ex.st === "valide" && !vr(u, r, ief)) return E(403, "Fiche validée : modification réservée à l'inspecteur ou au chargé de bureau");
   if (C.U[r]) { const e = await db.prepare("SELECT deleted FROM etab WHERE id = ?").bind(etId(r, ief, com)).first(); if (!e || e.deleted) return E(400, "Établissement non enregistré"); }
   const d = {}; for (const k of C.F[r]) { if (!num(b[k])) return E(400, "Valeur invalide : " + k); d[k] = b[k]; }
@@ -57,12 +80,49 @@ async function putFiche(db, u, id, b) {
   return J({ ok: 1 });
 }
 
+async function profiles(db, u, m, b, body) {
+  if (!adm(u)) return E(403, "Réservé à l'administrateur");
+  if (!b && m === "GET") {
+    const { results } = await db.prepare("SELECT p.id, p.nom, p.rubriques, p.lecture, p.saisie, p.gestion, p.calendrier, COUNT(u.id) AS utilisateurs FROM custom_profiles p LEFT JOIN users u ON u.custom_profile_id = p.id GROUP BY p.id ORDER BY p.nom").all();
+    return J({ profiles: results.map(x => ({ ...x, rubriques: JSON.parse(x.rubriques), lecture: !!x.lecture, saisie: !!x.saisie, gestion: !!x.gestion, calendrier: !!x.calendrier })) });
+  }
+  if (!b && m === "POST") {
+    const nom = String(body.nom || "").trim();
+    const rubriques = Array.isArray(body.rubriques) ? [...new Set(body.rubriques)] : [];
+    const droits = ["lecture", "saisie", "gestion", "calendrier"].reduce((o, k) => ({ ...o, [k]: body[k] === true }), {});
+    if (nom.length < 2 || nom.length > 80 || !rubriques.length || rubriques.some(r => !RUB.includes(r)) || !Object.values(droits).some(Boolean)) return E(400, "Nom, rubriques et au moins un droit valide sont requis.");
+    try {
+      await db.prepare("INSERT INTO custom_profiles(nom, rubriques, lecture, saisie, gestion, calendrier, created) VALUES(?, ?, ?, ?, ?, ?, ?)")
+        .bind(nom, JSON.stringify(rubriques), +droits.lecture, +droits.saisie, +droits.gestion, +droits.calendrier, now()).run();
+    } catch (e) {
+      if (String(e?.message || e).includes("UNIQUE constraint failed")) return E(409, "Un profil porte déjà ce nom.");
+      throw e;
+    }
+    return J({ ok: 1 });
+  }
+  const id = +b;
+  if (!Number.isSafeInteger(id) || id < 1) return E(400, "Identifiant de profil invalide");
+  if (m === "DELETE") {
+    const profile = await db.prepare("SELECT id FROM custom_profiles WHERE id = ?").bind(id).first();
+    if (!profile) return E(404, "Profil introuvable");
+    const assigned = await db.prepare("SELECT id FROM users WHERE custom_profile_id = ? LIMIT 1").bind(id).first();
+    if (assigned) return E(409, "Ce profil est encore attribué à un compte.");
+    try { await db.prepare("DELETE FROM custom_profiles WHERE id = ?").bind(id).run(); }
+    catch (e) {
+      if (String(e?.message || e).includes("FOREIGN KEY constraint failed")) return E(409, "Ce profil est encore attribué à un compte.");
+      throw e;
+    }
+    return J({ ok: 1 });
+  }
+  return E(405, "Méthode non autorisée");
+}
+
 async function users(db, u, m, b, body) {
   if (!b && m === "GET") {
-    const fields = "id, email, prenom, nom, ief, telephone, profil, actif";
+    const fields = "u.id, u.email, u.prenom, u.nom, u.ief, u.telephone, u.profil, u.actif, cp.nom AS custom_profile_name";
     let query;
-    if (adm(u)) query = db.prepare(`SELECT ${fields} FROM users ORDER BY email`);
-    else if (u.profil.startsWith("i:") && C.IEF.includes(u.profil.slice(2))) query = db.prepare(`SELECT ${fields} FROM users WHERE ief = ? ORDER BY email`).bind(u.profil.slice(2));
+    if (adm(u)) query = db.prepare(`SELECT ${fields} FROM users u LEFT JOIN custom_profiles cp ON cp.id = u.custom_profile_id ORDER BY u.email`);
+    else if (u.profil.startsWith("i:") && C.IEF.includes(u.profil.slice(2))) query = db.prepare(`SELECT ${fields} FROM users u LEFT JOIN custom_profiles cp ON cp.id = u.custom_profile_id WHERE u.ief = ? ORDER BY u.email`).bind(u.profil.slice(2));
     else return E(403, "Liste réservée à l’administrateur ou à l’inspecteur de l’IEF");
     const { results } = await query.all();
     return J({ users: results.map(x => ({ ...x, actif: !!x.actif })) });
@@ -72,26 +132,33 @@ async function users(db, u, m, b, body) {
     const prenom = String(body.prenom || "").trim(), nom = String(body.nom || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const ief = String(body.ief || ""), telephone = String(body.telephone || "").trim(), phoneDigits = telephone.replace(/\D/g, "");
-    const profil = String(body.profil || "");
-    if (!prenom || prenom.length > 80 || !nom || nom.length > 80 || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254 || !C.IEF.includes(ief) || telephone.length > 24 || !/^\+?[\d ().-]+$/.test(telephone) || phoneDigits.length < 7 || phoneDigits.length > 15 || String(body.password || "").length < 8 || !okProfil(profil) || (/^[ia]:/.test(profil) && profil.slice(2) !== ief)) return E(400, "Prénom, nom, e-mail, téléphone et IEF valides requis ; mot de passe de 8 caractères minimum et profil cohérent avec l’IEF.");
-    try { await db.prepare("INSERT INTO users(email, prenom, nom, ief, telephone, profil, hash, actif, created) VALUES(?, ?, ?, ?, ?, ?, ?, 1, ?)").bind(email, prenom, nom, ief, telephone, profil, await hashPw(String(body.password)), now()).run(); }
-    catch (e) { return E(409, "Adresse déjà utilisée"); }
+    const profil = String(body.profil || ""), profilId = customId(profil);
+    if (!prenom || prenom.length > 80 || !nom || nom.length > 80 || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254 || !C.IEF.includes(ief) || telephone.length > 24 || !/^\+?[\d ().-]+$/.test(telephone) || phoneDigits.length < 7 || phoneDigits.length > 15 || String(body.password || "").length < 8 || !await validProfil(db, profil) || (/^[ia]:/.test(profil) && profil.slice(2) !== ief)) return E(400, "Prénom, nom, e-mail, téléphone et IEF valides requis ; mot de passe de 8 caractères minimum et profil cohérent avec l’IEF.");
+    try { await db.prepare("INSERT INTO users(email, prenom, nom, ief, telephone, profil, custom_profile_id, hash, actif, created) VALUES(?, ?, ?, ?, ?, ?, ?, ?, 1, ?)").bind(email, prenom, nom, ief, telephone, profil, profilId, await hashPw(String(body.password)), now()).run(); }
+    catch (e) {
+      if (String(e?.message || e).includes("UNIQUE constraint failed: users.email")) return E(409, "Adresse déjà utilisée");
+      throw e;
+    }
     return J({ ok: 1 });
   }
   const id = +b; if (!Number.isInteger(id)) return E(400, "Identifiant invalide");
   const self = id === u.id;
   if (m === "PATCH") {
     if (self && (body.profil !== undefined || body.actif !== undefined)) return E(403, "Vous ne pouvez pas modifier votre propre profil ni votre statut");
-    if (body.profil !== undefined && !okProfil(body.profil)) return E(400, "Profil invalide");
+    const current = await db.prepare("SELECT profil, ief FROM users WHERE id = ?").bind(id).first();
+    if (!current) return E(404, "Compte introuvable");
+    if (body.profil !== undefined && !await validProfil(db, body.profil)) return E(400, "Profil invalide");
     if (body.ief !== undefined && !C.IEF.includes(body.ief)) return E(400, "IEF invalide");
-    if (body.profil !== undefined && /^[ia]:/.test(body.profil) && body.profil.slice(2) !== body.ief) return E(400, "Le profil et l’IEF rattachée doivent correspondre");
+    const effectiveIef = body.ief === undefined ? current.ief : body.ief;
+    if (body.profil !== undefined && /^[ia]:/.test(body.profil) && body.profil.slice(2) !== effectiveIef) return E(400, "Le profil et l’IEF rattachée doivent correspondre");
+    if (body.profil !== undefined && customId(body.profil) !== null && !C.IEF.includes(effectiveIef)) return E(400, "Une IEF de rattachement valide est requise pour ce profil.");
     if (body.password !== undefined && String(body.password).length < 8) return E(400, "Mot de passe : 8 caractères minimum");
     const st = [];
-    if (body.profil !== undefined) st.push(db.prepare("UPDATE users SET profil = ? WHERE id = ?").bind(body.profil, id));
+    if (body.profil !== undefined) st.push(db.prepare("UPDATE users SET profil = ?, custom_profile_id = ? WHERE id = ?").bind(body.profil, customId(body.profil), id));
     if (body.ief !== undefined) st.push(db.prepare("UPDATE users SET ief = ? WHERE id = ?").bind(body.ief, id));
     if (body.actif !== undefined) st.push(db.prepare("UPDATE users SET actif = ? WHERE id = ?").bind(body.actif ? 1 : 0, id));
     if (body.password !== undefined) st.push(db.prepare("UPDATE users SET hash = ? WHERE id = ?").bind(await hashPw(String(body.password)), id));
-    if (body.actif === false || (body.password !== undefined && !self)) st.push(db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id));
+    if (body.actif === false || body.profil !== undefined || body.ief !== undefined || (body.password !== undefined && !self)) st.push(db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id));
     if (st.length) await db.batch(st);
     return J({ ok: 1 });
   }
@@ -114,16 +181,45 @@ export async function onRequest({ request, env }) {
       return J({ ok: 1 }, 200, { "Set-Cookie": cookie("", 0, url) });
     }
     const u = await session(db, request); if (!u) return E(401, "Non connecté");
-    if (a === "me") return J({ id: u.id, email: u.email, profil: u.profil });
+    const profileId = customId(u.profil);
+    if (u.profil.startsWith("c:")) {
+      if (profileId === null || profileId !== u.custom_profile_id) return E(403, "Profil personnalisé invalide.");
+      u.custom = await customProfile(db, profileId, u.ief);
+      if (!u.custom) return E(403, "Profil personnalisé invalide ou non rattaché à une IEF.");
+    }
+    if (a === "me") return J({ id: u.id, email: u.email, profil: u.profil, ief: u.ief, customProfile: u.custom || null });
+    if (a === "profiles") return await profiles(db, u, m, b, body);
     if (a === "users") return await users(db, u, m, b, body);
     if (a === "data" && m === "GET") {
       const since = Math.max(0, +url.searchParams.get("since") || 0), t = now() - 5000;
-      const [f, e, c] = await db.batch(["fiches", "etab", "cal"].map(x => db.prepare(`SELECT * FROM ${x} WHERE ts > ?`).bind(since)));
+      if (u.custom) {
+        const { rubriques: rs, ief, lecture, saisie, gestion, calendrier } = u.custom;
+        const inR = rs.length ? `(${rs.map(() => "?").join(",")})` : "(NULL)";
+        const data = lecture || gestion
+          ? await db.prepare(`SELECT * FROM fiches WHERE ts > ? AND ief = ? AND r IN ${inR}`).bind(since, ief, ...rs).all()
+          : saisie
+            ? await db.prepare(`SELECT * FROM fiches WHERE ts > ? AND ief = ? AND par = ? AND r IN ${inR}`).bind(since, ief, u.email, ...rs).all()
+            : { results: [] };
+        const unitRubriques = lecture || saisie || gestion ? rs.filter(r => C.U[r]) : [];
+        const etabs = unitRubriques.length
+          ? await db.prepare(`SELECT * FROM etab WHERE ts > ? AND ief = ? AND r IN (${unitRubriques.map(() => "?").join(",")})`).bind(since, ief, ...unitRubriques).all()
+          : { results: [] };
+        const calendars = (lecture || calendrier) && rs.length
+          ? await db.prepare(`SELECT * FROM cal_ief WHERE ts > ? AND ief = ? AND r IN ${inR}`).bind(since, ief, ...rs).all()
+          : { results: [] };
+        return J({
+          now: t,
+          ief: data.results.map(x => x.deleted ? { id: x.id, deleted: true, ts: x.ts } : { id: x.id, r: x.r, an: x.an, ief: x.ief, com: x.com, st: x.st, ts: x.ts, par: x.par, ...JSON.parse(x.data) }),
+          etab: etabs.results.map(x => x.deleted ? { id: x.id, deleted: true, ts: x.ts } : { id: x.id, r: x.r, ief: x.ief, nom: x.nom, ts: x.ts }),
+          cal: calendars.results.map(x => ({ id: x.id, an: x.an, r: x.r, ief: x.ief, date: x.date, ts: x.ts }))
+        });
+      }
+      const [f, e, c, ci] = await db.batch(["fiches", "etab", "cal", "cal_ief"].map(x => db.prepare(`SELECT * FROM ${x} WHERE ts > ?`).bind(since)));
       return J({
         now: t,
         ief: f.results.map(x => x.deleted ? { id: x.id, deleted: true, ts: x.ts } : { id: x.id, r: x.r, an: x.an, ief: x.ief, com: x.com, st: x.st, ts: x.ts, par: x.par, ...JSON.parse(x.data) }),
         etab: e.results.map(x => x.deleted ? { id: x.id, deleted: true, ts: x.ts } : { id: x.id, r: x.r, ief: x.ief, nom: x.nom, ts: x.ts }),
-        cal: c.results.map(x => ({ id: x.id, an: x.an, r: x.r, date: x.date, ts: x.ts }))
+        cal: [...c.results, ...ci.results].map(x => ({ id: x.id, an: x.an, r: x.r, ief: x.ief || "", date: x.date, ts: x.ts }))
       });
     }
     if (a === "ief" && m === "PUT" && b) return await putFiche(db, u, b, body);
@@ -146,10 +242,19 @@ export async function onRequest({ request, env }) {
       return J({ ok: 1 });
     }
     if (a === "cal" && m === "PUT" && b) {
-      const { an, r, date } = body;
+      const { an, r, date, ief } = body;
+      if (!C.F[r] || !/^\d{4}-\d{4}$/.test(an) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return E(400, "Données invalides");
+      if (u.custom) {
+        if (!u.custom.calendrier || !inCustomScope(u, r, ief) || b !== calIefId(an, r, ief)) return E(403, "Droits insuffisants");
+        await db.prepare("INSERT INTO cal_ief(id, an, r, ief, date, ts) VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET date = excluded.date, ts = excluded.ts").bind(b, an, r, ief, date, now()).run();
+        return J({ ok: 1 });
+      }
       if (!planif(u)) return E(403, "Droits insuffisants");
-      if (!C.F[r] || !/^\d{4}-\d{4}$/.test(an) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || b !== an + "_" + r) return E(400, "Données invalides");
-      await db.prepare("INSERT INTO cal(id, an, r, date, ts) VALUES(?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET date = excluded.date, ts = excluded.ts").bind(b, an, r, date, now()).run(); return J({ ok: 1 });
+      if (ief !== undefined && (!C.IEF.includes(ief) || b !== calIefId(an, r, ief))) return E(400, "Données invalides");
+      if (ief === undefined && b !== an + "_" + r) return E(400, "Données invalides");
+      if (ief !== undefined) await db.prepare("INSERT INTO cal_ief(id, an, r, ief, date, ts) VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET date = excluded.date, ts = excluded.ts").bind(b, an, r, ief, date, now()).run();
+      else await db.prepare("INSERT INTO cal(id, an, r, date, ts) VALUES(?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET date = excluded.date, ts = excluded.ts").bind(b, an, r, date, now()).run();
+      return J({ ok: 1 });
     }
     return E(404, "Introuvable");
   } catch (e) { console.error(e); return E(500, "Erreur serveur"); }
