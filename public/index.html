@@ -156,6 +156,7 @@ main#app{width:min(1320px,100%);max-width:1320px;min-height:calc(100vh - 128px);
 .import-actions{display:flex;gap:8px;flex-wrap:wrap}
 #import-status{min-height:20px;margin-top:8px;color:var(--mu);font-size:13px}
 .analysis-controls{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:14px;align-items:end}
+.ai-result{white-space:pre-wrap;line-height:1.65;padding:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
 .report-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .report-heading h2{margin:0}
 input,select,textarea{min-height:42px;border-radius:9px}
@@ -357,7 +358,7 @@ const $=s=>document.querySelector(s);
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let D={},DB=null,demo=false,view="home",P="dir",F={an:CUR,ief:"",com:""};
-let Eo={},V=false,CAL={},USERS={},PROFILES=[],ACTIVE_PROFILE=null,DIPE_SYN={},DIPE_DRAFT={},DIPE_INVALID_FIELDS=new Set(),DIPE_LOADED=false,DIPE_SAVING=false,DIPE_MSG="",DIPE_ERR="",ADMMSG="",USER_ERR="",PROFILE_MSG="",PROFILE_ERR="",CAL_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff";
+let Eo={},V=false,CAL={},USERS={},PROFILES=[],ACTIVE_PROFILE=null,DIPE_SYN={},DIPE_DRAFT={},DIPE_INVALID_FIELDS=new Set(),DIPE_LOADED=false,DIPE_SAVING=false,DIPE_MSG="",DIPE_ERR="",ADMMSG="",USER_ERR="",PROFILE_MSG="",PROFILE_ERR="",CAL_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff",AI_RESULT="",AI_RESULT_CONTEXT="",AI_ERROR="",AI_LOADING=false;
 const pt=()=>P.split(":")[0],pv=()=>P.slice(2);
 const custom=()=>pt()=="c",own=()=>pt()=="i"||pt()=="a"||custom(),ownIef=()=>custom()?ME?.ief:pv(),ADM=()=>P=="admin";
 const allData=()=>P=="admin"||P=="ia";
@@ -589,13 +590,27 @@ function analysisComparison(r,metric){
   const current=analysisRecords(r,F.an,ief),previous=previousYear?analysisRecords(r,previousYear,ief):[];
   const value=metric.calc(sm(r,current)),prior=previousYear?metric.calc(sm(r,previous)):NaN;
   const expected=units(r,ief),submitted=expected.filter(com=>D[key(r,F.an,ief,com)]).length;
-  return{ief,value,prior,delta:Number.isFinite(value)&&Number.isFinite(prior)?value-prior:NaN,submitted,expected:expected.length};
+  return{ief,value,prior,delta:Number.isFinite(value)&&Number.isFinite(prior)?value-prior:NaN,records:current.length,previousRecords:previous.length,submitted,expected:expected.length};
  });
 }
+function analysisAIPayload(r,metric,rows){
+ return{r,an:F.an,previousYear:prev(),metric:metric.label,ief:F.ief||"",validatedOnly:V,rows:rows.map(x=>({ief:x.ief,currentValue:Number.isFinite(x.value)?x.value:null,previousValue:Number.isFinite(x.prior)?x.prior:null,delta:Number.isFinite(x.delta)?x.delta:null,records:x.records,previousRecords:x.previousRecords,submitted:x.submitted,expected:x.expected,completion:x.expected?x.submitted/x.expected*100:null}))};
+}
+async function generateAnalysisAI(){
+ if(demo||AI_LOADING)return;
+ const r=ANALYSIS_R,metric=analysisMetricList(r).find(x=>x.id==ANALYSIS_METRIC)||analysisMetricList(r)[0],payload=analysisAIPayload(r,metric,analysisComparison(r,metric));
+ AI_LOADING=true;AI_ERROR="";render();
+ try{
+  const result=await api("POST","ai-analysis",payload);
+  AI_RESULT=result.analysis;AI_RESULT_CONTEXT=JSON.stringify(payload);
+ }catch(error){AI_ERROR=error.message=="401"?"Votre session a expiré. Reconnectez-vous.":"Impossible de générer l’analyse : "+error.message}
+ finally{AI_LOADING=false;if(view=="analysis")render()}
+}
 function analysis(a){
- const rubriques=profileRubrics();
+ const rubriques=pt()=="b"?[pv()]:profileRubrics();
  if(!rubriques.includes(ANALYSIS_R))ANALYSIS_R=rubriques[0]||Object.keys(R)[0];
  const r=ANALYSIS_R,metrics=analysisMetricList(r),metric=metrics.find(x=>x.id==ANALYSIS_METRIC)||metrics[0],rows=analysisComparison(r,metric),selectedIEF=F.ief?[F.ief]:IEF;
+ const aiPayload=analysisAIPayload(r,metric,rows),aiContext=JSON.stringify(aiPayload),hasAIResult=AI_RESULT&&AI_RESULT_CONTEXT==aiContext;
  const series=selectedIEF.map(ief=>({n:ief,v:AN.map(year=>sm(r,analysisRecords(r,year,ief)).eff)}));
  const total=rows.reduce((sum,x)=>sum+(analysisRecords(r,F.an,x.ief).length?sm(r,analysisRecords(r,F.an,x.ief)).eff:0),0);
  const received=rows.reduce((sum,x)=>sum+x.submitted,0),expected=rows.reduce((sum,x)=>sum+x.expected,0),pct=expected?Math.round(received/expected*100):0;
@@ -603,7 +618,8 @@ function analysis(a){
  <div class="card analysis-controls"><div><label for="analysis-rubrique">Rubrique</label><select id="analysis-rubrique" onchange="ANALYSIS_R=this.value;ANALYSIS_METRIC='eff';render()">${rubriques.map(k=>`<option value="${k}"${k==r?" selected":""}>${esc(R[k].t)}</option>`).join("")}</select></div><div><label for="analysis-indicator">Indicateur à comparer</label><select id="analysis-indicator" onchange="ANALYSIS_METRIC=this.value;render()">${metrics.map(x=>`<option value="${x.id}"${x.id==metric.id?" selected":""}>${esc(x.label)}</option>`).join("")}</select></div></div>
  <div class="grid"><div class="card"><h3>Effectif consolidé</h3><div class="big">${n(total)}</div><div class="sm">${esc(R[r].t)} · ${esc(F.an)}</div></div><div class="card"><h3>Complétude de la collecte</h3><div class="big">${pct}%</div><div class="sm">${received} fiche(s) reçue(s) sur ${expected}</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>
  <div class="card"><h2>Évolution de l’effectif par IEF</h2>${chart(series)}</div>
- <div class="card tw"><div class="report-heading"><h2>Comparaison par IEF — ${esc(metric.label)}</h2><button class="btn s" type="button" onclick="exportAnalysis()">Exporter le rapport CSV</button></div><table><thead><tr><th>IEF</th><th>${esc(F.an)}</th><th>${esc(prev()||"Année précédente")}</th><th>Évolution</th><th>Fiches reçues</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.ief)}</td><td><b>${fx(x.value,metric.digits)}</b></td><td>${fx(x.prior,metric.digits)}</td><td>${Number.isFinite(x.delta)?`${x.delta>0?"▲":x.delta<0?"▼":"="} ${fx(Math.abs(x.delta),metric.digits)}`:"—"}</td><td>${x.submitted}/${x.expected}</td></tr>`).join("")}</tbody></table></div>`;
+ <div class="card tw"><div class="report-heading"><h2>Comparaison par IEF — ${esc(metric.label)}</h2><button class="btn s" type="button" onclick="exportAnalysis()">Exporter le rapport CSV</button></div><table><thead><tr><th>IEF</th><th>${esc(F.an)}</th><th>${esc(prev()||"Année précédente")}</th><th>Évolution</th><th>Fiches reçues</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.ief)}</td><td><b>${fx(x.value,metric.digits)}</b></td><td>${fx(x.prior,metric.digits)}</td><td>${Number.isFinite(x.delta)?`${x.delta>0?"▲":x.delta<0?"▼":"="} ${fx(Math.abs(x.delta),metric.digits)}`:"—"}</td><td>${x.submitted}/${x.expected}</td></tr>`).join("")}</tbody></table></div>
+ <div class="card ai-card"><div class="report-heading"><div><h2>Assistant IA · interprétation et recommandations</h2><p class="sm">Analyse à la demande des indicateurs agrégés affichés ci-dessus. Aucune donnée nominative n’est transmise.</p></div><button class="btn" type="button" onclick="generateAnalysisAI()"${AI_LOADING||demo?" disabled":""} aria-busy="${AI_LOADING}">${AI_LOADING?"Analyse en cours…":"Générer une analyse"}</button></div>${demo?'<p class="note" role="status">L’assistant IA est disponible uniquement hors mode démonstration.</p>':""}${AI_ERROR?`<p class="no" role="alert">${esc(AI_ERROR)}</p>`:""}${hasAIResult?`<div class="ai-result">${esc(AI_RESULT)}</div>`:AI_RESULT?'<p class="note">Les filtres ont changé. Générez une nouvelle analyse pour les données actuellement affichées.</p>':""}</div>`;
 }
 function exportAnalysis(){
  const r=ANALYSIS_R,metric=analysisMetricList(r).find(x=>x.id==ANALYSIS_METRIC)||analysisMetricList(r)[0],rows=analysisComparison(r,metric);
@@ -891,8 +907,8 @@ async function loadUsers(){
  catch(e){USERS={};USER_ERR="Impossible de charger les utilisateurs de votre IEF."}
  if(((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))&&!document.activeElement?.closest("form"))render();
 }
-function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};view="home";demo=false;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;DIPE_MSG="";DIPE_ERR="";USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
-function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
+function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};view="home";demo=false;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;DIPE_MSG="";DIPE_ERR="";AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
+function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;AI_RESULT="";AI_RESULT_CONTEXT="";AI_ERROR="";AI_LOADING=false;USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
 async function logout(){try{await api("POST","logout")}catch(e){}showLogin()}
 $("#lf").onsubmit=async e=>{e.preventDefault();$("#lmsg").textContent="";try{start(await api("POST","login",{email:$("#le").value.trim(),password:$("#lp").value}));$("#lp").value=""}catch(err){$("#lmsg").textContent=err.message}};
 api("GET","me").then(start).catch(showLogin);

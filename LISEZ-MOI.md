@@ -8,7 +8,7 @@ functions/api/      l'API : connexion, droits, données, comptes
 src/                configuration partagée (IEF, communes, champs) et hachage des mots de passe
 migrations/         structure de la base D1
 scripts/            création du premier administrateur
-wrangler.toml       liaison du site à la base D1
+wrangler.toml       liaisons du site à D1 et Workers AI
 .github/workflows/  migrations automatiques (facultatif)
 ```
 **À installer** : VS Code, Node.js (LTS), Git. **Comptes** : GitHub, Cloudflare (gratuit).
@@ -50,7 +50,7 @@ git remote add origin https://github.com/VOTRE-COMPTE/ia-dakar-pilotage.git && g
 1. https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git** → autoriser GitHub → choisir le dépôt.
 2. **Framework preset : None** · **Build command : (vide)** · **Build output directory : `public`** → **Save and Deploy**. Laissez aussi la commande de déploiement vide : Pages gère lui-même le déploiement. Si une commande personnalisée est nécessaire, utilisez `npx wrangler pages deploy public` (et non `npx wrangler deploy`, réservé aux Workers).
 3. Le site est en ligne sur `https://<nom>.pages.dev` ; connectez-vous avec l'administrateur de l'étape 2.
-4. Si la connexion répond « binding DB manquant » : projet Pages → **Settings → Bindings → Add → D1 database** → variable `DB`, base `ia-dakar` → enregistrer, puis relancer un déploiement (Deployments → Retry).
+4. Les bindings D1 (`DB`) et Workers AI (`AI`) sont déclarés dans `wrangler.toml`. Si Cloudflare indique qu'un binding manque, vérifiez dans **Settings → Bindings** que D1 est lié sous `DB` et Workers AI sous `AI`, puis relancez un déploiement.
 5. Nom de domaine personnalisé : onglet **Custom domains** du projet.
 
 ## 6. Profils et droits (gérés par l'administrateur)
@@ -73,7 +73,7 @@ Dans **Administration**, l'administrateur peut créer un profil personnalisé en
 ### Collecte, qualité et analyse
 - **Importer** : les profils autorisés, y compris l'administrateur, peuvent charger un CSV (5 Mo maximum) pour une rubrique. Téléchargez le modèle, vérifiez l'aperçu, puis confirmez : les fiches sont ajoutées au statut « Saisi » ; les doublons, fiches existantes et données invalides sont écartés.
 - **Qualité** : consultez la complétude, les fiches manquantes, les valeurs incohérentes et les saisies à valider pour l'année et l'IEF sélectionnées.
-- **Analyses** : comparez les effectifs et indicateurs par IEF, observez leur évolution par année et exportez le rapport en CSV.
+- **Analyses** : comparez les effectifs et indicateurs par IEF, observez leur évolution par année, exportez le rapport en CSV et demandez à l'assistant IA une interprétation argumentée et des recommandations.
 - **Synthèse DIPE** : l’outil réservé au DIPE présente les 10 sections et 19 tableaux du modèle. Les effectifs issus des fiches DIPE sont calculés automatiquement ; les autres indicateurs sont saisissables et sauvegardés par IEF et année scolaire. Le rapport peut être exporté en CSV ou imprimé en PDF. La consultation et la modification suivent les droits DIPE du profil.
 
 ## 7. Exploitation
@@ -85,4 +85,5 @@ Dans **Administration**, l'administrateur peut créer un profil personnalisé en
 ## Sécurité et limites
 - Mots de passe hachés (PBKDF2-SHA256), sessions de 12 h en cookie `HttpOnly`/`Secure`/`SameSite=Strict`, blocage après 10 échecs de connexion, droits et validations vérifiés **côté serveur**. Les profils standard conservent leurs accès existants ; les profils personnalisés sont limités côté API à leur IEF et à leurs rubriques, sans droit de gestion des comptes.
 - Dépôt GitHub **privé** recommandé. Aucun secret n'est stocké dans le dépôt.
+- L'assistant IA utilise Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct`) à la demande. Seuls des indicateurs agrégés, l'année, la rubrique et les IEF autorisées sont transmis ; aucune donnée nominative ou fiche brute ne l'est. Les réponses sont des aides à l'analyse et doivent être vérifiées. L'usage de Workers AI peut entraîner une facturation selon le forfait Cloudflare.
 - Si la connexion renvoie l'erreur **1102** (dépassement du temps de calcul de l'offre gratuite lors du hachage du mot de passe), passer à l'offre Workers payante (environ 5 $/mois) : le reste de l'application fonctionne dans l'offre gratuite.

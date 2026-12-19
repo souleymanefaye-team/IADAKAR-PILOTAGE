@@ -62,17 +62,28 @@ class Database {
 
 async function request(path, method = "GET", body) {
   const headers = { Cookie: `sid=${sessionToken}` };
-  if (body) headers.Origin = "https://example.test";
+  const hasBody = body !== undefined;
+  if (hasBody) headers.Origin = "https://example.test";
   return onRequest({
     request: new Request(`https://example.test/api/${path}`, {
-      method, headers: { ...headers, ...(body ? { "Content-Type": "application/json" } : {}) },
-      body: body ? JSON.stringify(body) : undefined
+      method, headers: { ...headers, ...(hasBody ? { "Content-Type": "application/json" } : {}) },
+      body: hasBody ? JSON.stringify(body) : undefined
     }),
-    env: { DB: request.db }
+    env: { DB: request.db, AI: request.ai }
   });
 }
 
-test.beforeEach(() => { request.db = new Database(); });
+test.beforeEach(() => {
+  request.db = new Database();
+  request.ai = { calls: [], async run(model, input) { this.calls.push({ model, input }); return { response: "Constats et recommandations fondés sur les agrégats." }; } };
+});
+
+const analysisPayload = (overrides = {}) => ({
+  r: "elem", an: "2025-2026", previousYear: "2024-2025", metric: "Effectif total",
+  ief: "Dakar-Plateau", validatedOnly: false,
+  rows: [{ ief: "Dakar-Plateau", currentValue: 3, previousValue: 0, delta: 3, records: 1, previousRecords: 0, submitted: 1, expected: 1, completion: 100 }],
+  ...overrides
+});
 
 test("custom profile data is restricted to its IEF and rubrics", async () => {
   const response = await request("data?since=0");
@@ -81,6 +92,43 @@ test("custom profile data is restricted to its IEF and rubrics", async () => {
   assert.deepEqual(result.ief.map(x => x.id), ["allowed"]);
   assert.deepEqual(result.etab.map(x => x.id), ["school"]);
   assert.deepEqual(result.cal.map(x => x.id), ["2025-2026_elem_0"]);
+});
+
+test("AI analysis accepts aggregate data only within the custom profile scope", async () => {
+  const response = await request("ai-analysis", "POST", analysisPayload());
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).analysis, "Constats et recommandations fondés sur les agrégats.");
+  assert.equal(request.ai.calls.length, 1);
+  assert.equal(request.ai.calls[0].model, "@cf/meta/llama-3.1-8b-instruct");
+  assert.match(request.ai.calls[0].input.prompt, /resultatsAgregesParIEF/);
+  assert.doesNotMatch(request.ai.calls[0].input.prompt, /agent@example\.sn|École A/);
+});
+
+test("AI analysis rejects disallowed rubrics, IEFs, and non-aggregate fields", async () => {
+  const nullBody = await request("ai-analysis", "POST", null);
+  assert.equal(nullBody.status, 400);
+  const disallowedRubric = await request("ai-analysis", "POST", analysisPayload({ r: "dipe" }));
+  assert.equal(disallowedRubric.status, 403);
+  const extraField = await request("ai-analysis", "POST", analysisPayload({
+    rows: [{ ...analysisPayload().rows[0], nom: "Une personne" }]
+  }));
+  assert.equal(extraField.status, 400);
+  request.db.user = { ...user, profil: "i:Dakar-Plateau", custom_profile_id: null };
+  const crossIef = await request("ai-analysis", "POST", analysisPayload({
+    ief: "Grand Dakar",
+    rows: [{ ...analysisPayload().rows[0], ief: "Grand Dakar" }]
+  }));
+  assert.equal(crossIef.status, 403);
+  assert.equal(request.ai.calls.length, 0);
+});
+
+test("AI analysis reports missing binding and model failures explicitly", async () => {
+  request.ai = undefined;
+  const missing = await request("ai-analysis", "POST", analysisPayload());
+  assert.equal(missing.status, 503);
+  request.ai = { async run() { throw new Error("model unavailable"); } };
+  const failed = await request("ai-analysis", "POST", analysisPayload());
+  assert.equal(failed.status, 502);
 });
 
 test("calendar-only profiles do not receive fiche or establishment data", async () => {
