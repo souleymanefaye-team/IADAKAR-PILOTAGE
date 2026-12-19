@@ -53,6 +53,26 @@ a.l{cursor:pointer;color:var(--pr);margin-right:8px}
 textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
 @media(max-width:1000px){.tg{grid-template-columns:repeat(2,1fr)}.tb{grid-template-columns:1fr}}
 @media(max-width:420px){.tg{grid-template-columns:1fr}}
+.dipe-report-form{display:block}
+.dipe-section{padding:0;overflow:hidden}
+.dipe-section summary{padding:18px 20px;cursor:pointer;font-size:16px;font-weight:700}
+.dipe-section[open] summary{border-bottom:1px solid var(--bd)}
+.dipe-section-body{padding:18px}
+.dipe-table input{width:125px;min-width:100px;min-height:36px;padding:6px 8px}
+.dipe-table th{text-transform:none;letter-spacing:0}
+.dipe-table thead tr:first-child th{text-align:center;background:color-mix(in srgb,var(--pr) 7%,var(--sf))}
+.dipe-table td:not(:first-child),.dipe-table th:not(:first-child){text-align:center}
+.dipe-total{font-weight:700;background:color-mix(in srgb,var(--pr) 6%,var(--sf))}
+@media print{
+ body{background:#fff!important;color:#111!important}
+ header#hd,#dipe-report-actions,.fb{display:none!important}
+ main#app{width:100%;max-width:none;padding:0}
+ details.dipe-section:not([open])>:not(summary){display:block!important}
+ .dipe-section,.dipe-section .card{break-inside:avoid;box-shadow:none}
+ .dipe-section{border:1px solid #999!important;margin-bottom:12px}
+ .dipe-section .card{border-color:#bbb}
+ .dipe-table input{border:0;background:transparent;color:#111;padding:0;min-height:0}
+}
 body{flex-direction:column}main{width:100%;max-width:1150px;margin:0 auto}header{width:100%}
 .rep{text-align:center;padding:14px 16px 10px;background:var(--sf);border-bottom:1px solid var(--bd);line-height:1.4}
 .rep b{display:block;letter-spacing:.08em}.r1{font-size:15px}.r2{font-size:13px;color:var(--mu)}.r3{font-size:13px;color:var(--pr)}
@@ -223,11 +243,121 @@ sec:{t:"Secondaire",u:"Lycée",d:"Moyen secondaire (collecte par lycée)",f:[["c
 daara:{t:"Daara / EBJA",d:"Daaras modernes et éducation de base des jeunes et adultes",f:[["dm","Daaras modernes",0,6],["ce","Centres EBJA",0,5],["g","Apprenants hommes",1,300],["f","Apprenants femmes",1,520],["fac","Facilitateurs",0,30],["facf","Facilitateurs formés",0,0,"fac",[.5,.9]],["cert","Apprenants ayant validé",0,0,"f",[.8,1.3]]],
  i:[["Apprenants par facilitateur",s=>s.eff/s.fac],["% de facilitateurs formés",s=>s.facf/s.fac*100],["Taux de validation (%)",s=>s.cert/s.eff*100],["Indice de parité F/H",s=>s.f/s.g,2]]}
 };
+const DIPE_REPORT_SECTIONS=[
+ {title:"I. Présentation du réseau",tables:[
+  {title:"a) Par statut",columns:[{key:"network_public",label:"Public",group:"Nombre de structures du préscolaire"},{key:"network_community",label:"Communautaire",group:"Nombre de structures du préscolaire"},{key:"network_private",label:"Privé",group:"Nombre de structures du préscolaire"}]},
+  {title:"b) Par type de structure",columns:[
+   {key:"public_em",label:"EM",group:"Public"},{key:"public_ctp",label:"CTP",group:"Public"},{key:"public_cpe",label:"CPE",group:"Public"},
+   {key:"community_class",label:"Classe préscolaire",group:"Communautaire"},{key:"community_ctp",label:"CTP",group:"Communautaire"},{key:"community_em",label:"EM",group:"Communautaire"},
+   {key:"private_other",label:"Autre",group:"Privé"}
+  ],note:"Est considérée comme communautaire toute structure dont la prise en charge est assurée par la communauté et/ou par la collectivité."},
+  {title:"c) Préscolaire / élémentaire",columns:[
+   {key:"elementary_schools",label:"Nombre total d’écoles élémentaires de l’IEF",group:"Nombre d’écoles élémentaires abritant CPE"},
+   {key:"elementary_public_cpe",label:"Nombre d’écoles élémentaires abritant un CPE public",group:"Nombre d’écoles élémentaires abritant CPE"}
+  ]}
+ ]},
+ {title:"II. Infrastructures",tables:[
+  {title:"a) Infrastructures au préscolaire — Pour enfants",columns:[
+   {key:"activity_rooms",label:"Salles d’activités"},
+   {key:"library_good",label:"Bon état",group:"Bibliothèque"},{key:"library_bad",label:"Mauvais état",group:"Bibliothèque"},
+   {key:"toilets_good",label:"Bon état",group:"Toilettes"},{key:"toilets_bad",label:"Mauvais état",group:"Toilettes"},
+   {key:"toilets_boys",label:"Nombre de box pour garçons",group:"Toilettes"},{key:"toilets_girls",label:"Nombre de box pour filles",group:"Toilettes"}
+  ]},
+  {title:"b) Administration",columns:[
+   {key:"director_office_good",label:"Bon état",group:"Bureau directeur"},{key:"director_office_bad",label:"Mauvais état",group:"Bureau directeur"},
+   {key:"kitchen_store_good",label:"Bon état",group:"Cuisine / magasin"},{key:"kitchen_store_bad",label:"Mauvais état",group:"Cuisine / magasin"},
+   {key:"adult_toilets_men",label:"Box pour hommes",group:"Toilettes adultes"},{key:"adult_toilets_women",label:"Box pour femmes",group:"Toilettes adultes"}
+  ]}
+ ]},
+ {title:"III. Sécurité, équité et inclusion scolaire",tables:[
+  {title:"Sécurité et inclusion",columns:[
+   {key:"structures_wall",label:"Structures avec mur de clôture"},
+   {key:"classes_ramps",label:"Classes avec rampes d’accès"},
+   {key:"hygiene_ramps",label:"Blocs d’hygiène avec rampes d’accès"},
+   {key:"structures_canteen",label:"Structures avec cantine"}
+  ]},
+  {title:"Autres services intégrés",columns:[
+   {key:"structures_water",label:"Structures avec eau"},
+   {key:"structures_electricity",label:"Structures avec électricité"},
+   {key:"structures_internet",label:"Structures avec connexion internet"}
+  ]}
+ ]},
+ {title:"IV. Personnels",tables:[
+  {title:"Nombre total d’éducateurs/trices",note:"Est considéré comme éducateur communautaire tout éducateur dont la prise en charge est assurée par la communauté et/ou par la collectivité.",columns:[
+   {key:"educator_m_public",label:"Public",group:"Hommes"},{key:"educator_m_community",label:"Communautaire",group:"Hommes"},{key:"educator_m_private",label:"Privé",group:"Hommes"},
+   {key:"educator_f_public",label:"Public",group:"Femmes"},{key:"educator_f_community",label:"Communautaire",group:"Femmes"},{key:"educator_f_private",label:"Privé",group:"Femmes"}
+  ]},
+  {title:"Langue d’enseignement au préscolaire — Nombre d’éducateurs",columns:[
+   {key:"language_m_french",label:"Français",group:"Hommes"},{key:"language_m_english",label:"Anglais",group:"Hommes"},{key:"language_m_arabic",label:"Arabe",group:"Hommes"},
+   {key:"language_f_french",label:"Français",group:"Femmes"},{key:"language_f_english",label:"Anglais",group:"Femmes"},{key:"language_f_arabic",label:"Arabe",group:"Femmes"}
+  ]},
+  {title:"Personnel non enseignant",columns:[
+   {key:"staff_housekeeper",label:"Femmes de charge"},{key:"staff_guardian",label:"Gardiens"},
+   {key:"staff_surface_technician",label:"Techniciens de surface"},{key:"staff_cook",label:"Cuisiniers"},
+   {key:"staff_janitor",label:"Plantons"},{key:"staff_driver",label:"Chauffeurs"}
+  ]}
+ ]},
+ {title:"V. Effectifs",tables:[
+  {title:"Effectif global",columns:[
+   {key:"students_boys_total",label:"Total",group:"Garçons"},{key:"boys_handicap",label:"Vivant avec un handicap",group:"Garçons"},
+   {key:"students_girls_total",label:"Total",group:"Filles"},{key:"girls_handicap",label:"Vivant avec un handicap",group:"Filles"}
+  ]},
+  {title:"Effectifs par statut",columns:[
+   {key:"enrol_public_boys",label:"Garçons",group:"Public"},{key:"enrol_public_girls",label:"Filles",group:"Public"},
+   {key:"enrol_community_boys",label:"Garçons",group:"Communautaire"},{key:"enrol_community_girls",label:"Filles",group:"Communautaire"},
+   {key:"enrol_private_boys",label:"Garçons",group:"Privé"},{key:"enrol_private_girls",label:"Filles",group:"Privé"}
+  ]},
+  {title:"c) Effectifs par section",columns:[
+   {key:"section_small_boys",label:"Garçons",group:"Petite"},{key:"section_small_girls",label:"Filles",group:"Petite"},
+   {key:"section_medium_boys",label:"Garçons",group:"Moyenne"},{key:"section_medium_girls",label:"Filles",group:"Moyenne"},
+   {key:"section_large_boys",label:"Garçons",group:"Grande"},{key:"section_large_girls",label:"Filles",group:"Grande"},
+   {key:"section_total_boys",label:"Garçons",group:"Total"},{key:"section_total_girls",label:"Filles",group:"Total"}
+  ]}
+ ]},
+ {title:"VI. Réforme curriculaire",tables:[
+  {title:"Guide du curriculum rénové du préscolaire",columns:[
+   {key:"guides_distributed",label:"Guides pédagogiques distribués"},
+   {key:"activity_books_distributed",label:"Recueil d’activités distribué"}
+  ]},
+  {title:"Nombre d’éducateurs/trices formés au nouveau curriculum du préscolaire",note:"Est considéré comme éducateur communautaire tout éducateur dont la prise en charge est assurée par la communauté et/ou par la collectivité.",columns:[
+   {key:"curriculum_m_public",label:"Public",group:"Hommes"},{key:"curriculum_m_community",label:"Communautaire",group:"Hommes"},{key:"curriculum_m_private",label:"Privé",group:"Hommes"},
+   {key:"curriculum_f_public",label:"Public",group:"Femmes"},{key:"curriculum_f_community",label:"Communautaire",group:"Femmes"},{key:"curriculum_f_private",label:"Privé",group:"Femmes"}
+  ]}
+ ]},
+ {title:"VII. Maîtrise des compétences",tables:[
+  {title:"Élèves de grande section ayant maîtrisé les compétences de base",note:"Données issues des tests d’évaluation organisés en fin d’année scolaire (juin {yearEnd}).",columns:[
+   {key:"communication_boys_composed",label:"Ont composé",group:"Communication — Garçons"},{key:"communication_boys_succeeded",label:"Ont réussi",group:"Communication — Garçons"},
+   {key:"communication_girls_composed",label:"Ont composé",group:"Communication — Filles"},{key:"communication_girls_succeeded",label:"Ont réussi",group:"Communication — Filles"},
+   {key:"mathematics_boys_composed",label:"Ont composé",group:"Mathématiques — Garçons"},{key:"mathematics_boys_succeeded",label:"Ont réussi",group:"Mathématiques — Garçons"},
+   {key:"mathematics_girls_composed",label:"Ont composé",group:"Mathématiques — Filles"},{key:"mathematics_girls_succeeded",label:"Ont réussi",group:"Mathématiques — Filles"}
+  ]}
+ ]},
+ {title:"VIII. Suivi et accompagnement des éducateurs en {year}",tables:[
+  {title:"Accompagnement de l’IEF",columns:[
+   {key:"class_visits",label:"Visites de classes effectuées au préscolaire"},
+   {key:"supervision_bulletins",label:"Bulletins d’encadrement produits"},
+   {key:"pedagogical_cells",label:"Cellules d’animation pédagogique accompagnées"}
+  ]}
+ ]},
+ {title:"IX. Formation continue en {year}",tables:[
+  {title:"Éducateurs/trices ayant bénéficié d’au moins un renforcement de capacités",columns:[
+   {key:"training_m_public",label:"Public",group:"Hommes"},{key:"training_m_private",label:"Privé",group:"Hommes"},{key:"training_m_community",label:"Communautaire",group:"Hommes"},
+   {key:"training_f_public",label:"Public",group:"Femmes"},{key:"training_f_private",label:"Privé",group:"Femmes"},{key:"training_f_community",label:"Communautaire",group:"Femmes"}
+  ]}
+ ]},
+ {title:"X. Gouvernance des structures",tables:[
+  {title:"Structures du préscolaire ayant un CGE fonctionnel",columns:[
+   {key:"public_structures",label:"En {year}",group:"Nombre de structures du public"},
+   {key:"functional_cge",label:"En {year}",group:"Structures publiques du préscolaire ayant CGE fonctionnel"}
+  ]}
+ ]}
+];
+const DIPE_DERIVED_FIELDS=new Set(["network_public","network_community","network_private","students_boys_total","students_girls_total","section_total_boys","section_total_girls","public_structures"]);
 const $=s=>document.querySelector(s);
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let D={},DB=null,demo=false,view="home",P="dir",F={an:CUR,ief:"",com:""};
-let Eo={},V=false,CAL={},USERS={},PROFILES=[],ACTIVE_PROFILE=null,ADMMSG="",USER_ERR="",PROFILE_MSG="",PROFILE_ERR="",CAL_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff";
+let Eo={},V=false,CAL={},USERS={},PROFILES=[],ACTIVE_PROFILE=null,DIPE_SYN={},DIPE_DRAFT={},DIPE_INVALID_FIELDS=new Set(),DIPE_LOADED=false,DIPE_SAVING=false,DIPE_MSG="",DIPE_ERR="",ADMMSG="",USER_ERR="",PROFILE_MSG="",PROFILE_ERR="",CAL_ERR="",IMPORT_PREVIEW=[],IMPORT_RESULT="",IMPORT_R="elem",ANALYSIS_R="elem",ANALYSIS_METRIC="eff";
 const pt=()=>P.split(":")[0],pv=()=>P.slice(2);
 const custom=()=>pt()=="c",own=()=>pt()=="i"||pt()=="a"||custom(),ownIef=()=>custom()?ME?.ief:pv(),ADM=()=>P=="admin";
 const allData=()=>P=="admin"||P=="ia";
@@ -237,6 +367,8 @@ const profileRubrics=()=>custom()?(ACTIVE_PROFILE?.rubriques||[]):Object.keys(R)
 const canConsult=()=>!custom()||ACTIVE_PROFILE?.lecture===true;
 const canReadAny=()=>canConsult()&&profileRubrics().length>0;
 const canOpen=(r)=>!custom()||(profileRubrics().includes(r)&&(canConsult()||ACTIVE_PROFILE?.saisie||ACTIVE_PROFILE?.gestion));
+const canDipeReport=()=>custom()?canOpen("dipe")&&(ACTIVE_PROFILE?.lecture||ACTIVE_PROFILE?.gestion):allData()||P=="b:dipe"||pt()=="i"||pt()=="a";
+const canEditDipeReport=()=>custom()?ACTIVE_PROFILE?.saisie===true:allData()||P=="b:dipe"||pt()=="i"||pt()=="a";
 const canCal=()=>custom()?ACTIVE_PROFILE?.calendrier===true:["admin","ia","pl"].includes(P);
 const can=(r,i)=>allData()||(custom()?ACTIVE_PROFILE?.saisie===true&&profileRubrics().includes(r)&&i===ME?.ief:pt()=="b"?pv()==r:own()?ownIef()==i:false);
 const canV=(r,i)=>allData()||(custom()?ACTIVE_PROFILE?.gestion===true&&profileRubrics().includes(r)&&i===ME?.ief:pt()=="b"?pv()==r:pt()=="i"?pv()==i:false);
@@ -273,6 +405,7 @@ function menu(){
  <button type="button" class="nav-link${view=="home"?" on":""}"${view=="home"?' aria-current="page"':""} onclick="go('home')">Accueil</button>
  ${canReadAny()||canCal()?`<button type="button" class="nav-link${view=="pil"?" on":""}"${view=="pil"?' aria-current="page"':""} onclick="go('pil')">Pilotage</button>`:""}
  ${canReadAny()?`<button type="button" class="nav-link${view=="analysis"?" on":""}"${view=="analysis"?' aria-current="page"':""} onclick="go('analysis')">Analyses</button><button type="button" class="nav-link${view=="quality"?" on":""}"${view=="quality"?' aria-current="page"':""} onclick="go('quality')">Qualité</button>`:""}
+ ${canDipeReport()?`<button type="button" class="nav-link${view=="dipe-report"?" on":""}"${view=="dipe-report"?' aria-current="page"':""} onclick="go('dipe-report')">Synthèse DIPE</button>`:""}
  ${canImportAny()?`<button type="button" class="nav-link${view=="import"?" on":""}"${view=="import"?' aria-current="page"':""} onclick="go('import')">Importer</button>`:""}
  ${pt()=="i"?`<button type="button" class="nav-link${view=="users"?" on":""}"${view=="users"?' aria-current="page"':""} onclick="go('users')">Utilisateurs IEF</button>`:""}
  ${ADM()?`<button type="button" class="nav-link${view=="adm"?" on":""}"${view=="adm"?' aria-current="page"':""} onclick="go('adm')">Administration</button>`:""}
@@ -282,7 +415,7 @@ function menu(){
  updateClock();
 }
 function go(v){view=v;F.com="";menu();render();scrollTo(0,0)}
-function sf(k,v){F[k]=v;if(k=="ief")F.com="";render()}
+function sf(k,v){F[k]=v;if(k=="ief")F.com="";if(DIPE_ERR.startsWith("Saisissez")||DIPE_ERR.startsWith("Corrigez"))DIPE_ERR="";render()}
 function bar(){
  const r=R[view],u=r?r.u||"Commune":"",L=r?[...new Set((F.ief?[F.ief]:IEF).flatMap(i=>units(view,i)))]:[];
  return `<div class="fb"><div><label>Année scolaire</label><select onchange="sf('an',this.value)">${AN.map(a=>`<option${a==F.an?" selected":""}>${a}</option>`).join("")}</select></div>
@@ -312,10 +445,11 @@ function home(a){
  ["Parité F/G","Indice global",fx(f/g,2),"pil",w(`<div class="bar"><i style="width:${g+f?g/(g+f)*100:0}%"></i></div><div class="bar g"><i style="width:${g+f?f/(g+f)*100:0}%"></i></div>`),7],
  ["Analyses","Comparaisons et tendances","Ouvrir","analysis",`<div style="font-size:30px">↗</div>`,8],
  ["Qualité des données","Complétude et cohérence","Vérifier","quality",`<div style="font-size:28px">✓</div>`,9],
+ ...(canDipeReport()?[["Synthèse DIPE","10 sections · tableaux et indicateurs","Ouvrir","dipe-report",`<div style="font-size:28px">▤</div>`,12]]:[]),
  ...(canImportAny()?[["Import CSV","Importer des fiches","Ouvrir","import",`<div style="font-size:28px">⇧</div>`,10]]:[]),
  ...(!canConsult()&&canCal()?[["Calendrier","Échéances de collecte","Gérer","pil",`<div style="font-size:28px">▦</div>`,11]]:[]),
  ...(ADM()?[["Administration","Comptes et profils","Gérer","adm",`<div style="font-size:34px">⚙️</div>`,3]]:[])];
- if(!canConsult())T.splice(0,T.length,...ks.map((r,j)=>[R[r].t,"Collecte autorisée","Ouvrir",r,`<div style="font-size:28px">↗</div>`,j]),...T.filter(x=>x[0]=="Calendrier"||x[3]=="import"||x[3]=="adm"));
+ if(!canConsult())T.splice(0,T.length,...ks.map((r,j)=>[R[r].t,"Collecte autorisée","Ouvrir",r,`<div style="font-size:28px">↗</div>`,j]),...T.filter(x=>x[0]=="Calendrier"||x[3]=="dipe-report"||x[3]=="import"||x[3]=="adm"));
  const cs=F.ief?GEO[F.ief]:[...new Set(IEF.flatMap(i=>GEO[i]))];
  a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Vue d’ensemble · suivi académique</p><h1>Tableau de bord</h1><p class="sub">Collecte, indicateurs et suivi des établissements de l’Académie.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>Année scolaire <strong>${esc(F.an)}</strong></div></div>
  <div class="bw"><div class="tabs">${AN.map(x=>`<span class="tab${x==F.an?" on":""}" onclick="sf('an','${x}')">${x}</span>`).join("")}</div>
@@ -325,10 +459,105 @@ function home(a){
  <div class="tg">${T.map(([t,s,v,gv,vis,c])=>`<div class="tile" data-q="${(t+" "+s).toLowerCase()}" style="color:${COL[c%4]}" onclick="go('${gv}')"><div class="th">${vis}</div><div class="tv">${v}</div><div class="tt">${t}</div><div class="ts">${s}</div></div>`).join("")}</div></div>
  <div class="row" style="margin-top:16px"><button class="btn s" onclick="demoOn()">${demo?"Quitter le mode démonstration":"Charger des données de démonstration"}</button></div>`;
 }
+const dipeSynthId=(an,ief)=>[an,IEF.indexOf(ief)].join("_");
+const dipeColumnLabel=column=>column.label.replace("{year}",F.an.slice(0,4));
+const hasVisibleDipeInputError=iefs=>[...DIPE_INVALID_FIELDS].some(field=>iefs.some(ief=>field.startsWith(dipeSynthId(F.an,ief)+":")));
+function dipeValue(field,ief){
+ const stored=DIPE_DRAFT[dipeSynthId(F.an,ief)]||DIPE_SYN[dipeSynthId(F.an,ief)]?.data||{};
+ const sumFields=keys=>{const values=keys.map(k=>stored[k]);return values.every(Number.isInteger)?values.reduce((a,b)=>a+b,0):null};
+ if(field=="network_public")return sumFields(["public_em","public_ctp","public_cpe"]);
+ if(field=="network_community")return sumFields(["community_class","community_ctp","community_em"]);
+ if(field=="network_private")return Number.isInteger(stored.private_other)?stored.private_other:null;
+ if(field=="public_structures")return dipeValue("network_public",ief);
+ if(field=="section_total_boys")return sumFields(["section_small_boys","section_medium_boys","section_large_boys"]);
+ if(field=="section_total_girls")return sumFields(["section_small_girls","section_medium_girls","section_large_girls"]);
+ if(field=="students_boys_total"||field=="students_girls_total"){
+  const key=field=="students_boys_total"?"g":"f",rows=Object.values(D).filter(x=>x.r=="dipe"&&x.an==F.an&&x.ief==ief&&(!V||x.st=="valide"));
+  return rows.length?rows.reduce((total,x)=>total+(Number.isInteger(x[key])?x[key]:0),0):null;
+ }
+ return Number.isInteger(stored[field])?stored[field]:null;
+}
+function dipeTotal(field,iefs){
+ const values=iefs.map(ief=>dipeValue(field,ief));
+ return values.length&&values.every(Number.isInteger)?values.reduce((a,b)=>a+b,0):null;
+}
+function updateDipeDraft(ief,field,raw){
+ if(!canEditDipeReport()||demo)return;
+ const value=raw===""?null:Number(raw);
+ const invalidId=dipeSynthId(F.an,ief)+":"+field;
+ if(value!==null&&(!Number.isSafeInteger(value)||value<0||value>1e7)){
+  DIPE_INVALID_FIELDS.add(invalidId);
+  DIPE_ERR="Saisissez un nombre entier entre 0 et 10 000 000.";
+  const status=$("#dipe-report-status");
+  if(status){status.textContent=DIPE_ERR;status.className="no"}
+  return;
+ }
+ DIPE_INVALID_FIELDS.delete(invalidId);
+ const id=dipeSynthId(F.an,ief);
+ if(!Object.hasOwn(DIPE_DRAFT,id))DIPE_DRAFT[id]={...(DIPE_SYN[id]?.data||{})};
+ if(value===null)delete DIPE_DRAFT[id][field];else DIPE_DRAFT[id][field]=value;
+ DIPE_MSG="Modifications non enregistrées.";DIPE_ERR=hasVisibleDipeInputError(IEF.filter(i=>!F.ief||i==F.ief))?"Corrigez les valeurs invalides avant d’enregistrer.":"";
+ const status=$("#dipe-report-status");
+ if(status){status.textContent=DIPE_ERR||DIPE_MSG;status.className=DIPE_ERR?"no":"sm"}
+}
+async function saveDipeReport(){
+ if(DIPE_SAVING)return;
+ if(!DIPE_LOADED){DIPE_ERR="Les données ne sont pas encore chargées.";return render()}
+ if(demo){DIPE_ERR="Désactivez le mode démonstration avant d’enregistrer.";return render()}
+ if(!canEditDipeReport()){DIPE_ERR="Votre profil ne permet pas de modifier la synthèse DIPE.";return render()}
+ const iefs=IEF.filter(i=>!F.ief||i==F.ief);
+ if(hasVisibleDipeInputError(iefs)){DIPE_ERR="Corrigez les valeurs invalides avant d’enregistrer.";return render()}
+ const pending=iefs.map(ief=>({ief,id:dipeSynthId(F.an,ief)})).filter(x=>Object.hasOwn(DIPE_DRAFT,x.id));
+ if(!pending.length){DIPE_MSG="Aucune modification à enregistrer.";DIPE_ERR="";return render()}
+ DIPE_SAVING=true;render();
+ let saved=0;const failures=[];
+ for(const {ief,id} of pending){
+  try{
+   const data={...DIPE_DRAFT[id]};
+   await api("PUT","dipe-synthese/"+id,{an:F.an,ief,data});
+   DIPE_SYN[id]={id,an:F.an,ief,data,par:ME?.email||"",ts:Date.now()};
+   delete DIPE_DRAFT[id];saved++;
+  }catch(error){failures.push(`${ief} : ${error.message}`)}
+ }
+ DIPE_SAVING=false;
+ DIPE_MSG=saved?`${saved} synthèse(s) enregistrée(s).`:"";
+ DIPE_ERR=failures.length?"Échec de l’enregistrement — "+failures.join(" · "):"";
+ if(view=="dipe-report")render();
+}
+function exportDipeReport(){
+ if(!DIPE_LOADED){DIPE_ERR="Les données ne sont pas encore chargées.";return render()}
+ const iefs=IEF.filter(i=>!F.ief||i==F.ief),rows=[["Synthèse DIPE",F.an]];
+ for(const section of DIPE_REPORT_SECTIONS)for(const table of section.tables){
+  rows.push([section.title.replace("{year}",F.an.slice(0,4)),table.title],["IEF",...table.columns.map(dipeColumnLabel)]);
+  iefs.forEach(ief=>rows.push([ief,...table.columns.map(c=>dipeValue(c.key,ief)??"")]));
+  if(iefs.length>1)rows.push(["Total Académie",...table.columns.map(c=>dipeTotal(c.key,iefs)??"")]);
+ }
+ downloadCSVFile("synthese-dipe-"+F.an+".csv",rows);
+}
+function dipeReport(a){
+ const canEdit=canEditDipeReport()&&!demo,iefs=IEF.filter(i=>!F.ief||i==F.ief);
+ const makeTable=table=>{
+  const grouped=table.columns.some(c=>c.group);
+  let head=grouped
+   ?`<tr><th rowspan="2" scope="col">IEF</th>${(()=>{const segments=[];table.columns.forEach(c=>{const group=c.group||"";if(segments.at(-1)?.group===group)segments.at(-1).count++;else segments.push({group,count:1})});return segments.map(s=>`<th scope="colgroup" colspan="${s.count}">${s.group?esc(s.group.replace("{year}",F.an.slice(0,4))):"&nbsp;"}</th>`).join("")})()}</tr><tr>${table.columns.map(c=>`<th scope="col">${esc(dipeColumnLabel(c))}</th>`).join("")}</tr>`
+    :`<tr><th scope="col">IEF</th>${table.columns.map(c=>`<th scope="col">${esc(dipeColumnLabel(c))}</th>`).join("")}</tr>`;
+  const row=(ief,total=false)=>`<tr${total?' class="dipe-total"':""}><th scope="row">${esc(ief)}</th>${table.columns.map(c=>{
+   const value=total?dipeTotal(c.key,iefs):dipeValue(c.key,ief);
+   if(canEdit&&!total&&!DIPE_DERIVED_FIELDS.has(c.key))return`<td><input type="number" min="0" max="10000000" step="1" value="${value??""}" aria-label="${esc(dipeColumnLabel(c)+" — "+ief)}" ${!DIPE_LOADED||DIPE_SAVING?"disabled":""} oninput="updateDipeDraft('${esc(ief)}','${esc(c.key)}',this.value)"></td>`;
+   return`<td>${Number.isInteger(value)?n(value):'<span class="sm">—</span>'}</td>`;
+  }).join("")}</tr>`;
+  return`<div class="card tw"><h3>${esc(table.title)}</h3>${table.note?`<p class="sm">${esc(table.note.replace("{year}",F.an.slice(0,4)).replace("{yearEnd}",F.an.slice(5)))}</p>`:""}<table class="dipe-table"><thead>${head}</thead><tbody>${iefs.map(ief=>row(ief)).join("")}${iefs.length>1?row("Total Académie",true):""}</tbody></table></div>`;
+ };
+ a.innerHTML=`<div class="page-heading"><div><p class="eyebrow">Outil de synthèse et d’analyse · réservé au DIPE</p><h1>Synthèse DIPE</h1><p class="sub">Données par IEF et année scolaire. Les effectifs des fiches DIPE existantes sont calculés automatiquement.</p></div><div class="heading-meta"><span class="heading-dot" aria-hidden="true"></span>${esc(F.an)}${F.ief?" · "+esc(F.ief):" · Académie"}</div></div>
+ ${bar()}
+ <div class="row" id="dipe-report-actions">${canEdit?`<button class="btn" type="button" onclick="saveDipeReport()" ${!DIPE_LOADED||DIPE_SAVING?"disabled":""}>${DIPE_SAVING?"Enregistrement…":"Enregistrer les modifications"}</button>`:""}<button class="btn s" type="button" onclick="exportDipeReport()" ${!DIPE_LOADED?"disabled":""}>Exporter CSV</button><button class="btn s" type="button" onclick="window.print()">Imprimer / PDF</button></div>
+ <p id="dipe-report-status" class="${DIPE_ERR?"no":"sm"}" role="status">${esc(DIPE_ERR||DIPE_MSG||(DIPE_LOADED?(canEdit?"Les champs modifiables sont enregistrés séparément pour chaque IEF et année scolaire.":"Consultation en lecture seule."):"Chargement des synthèses DIPE…"))}</p>
+ <div class="dipe-report-form">${DIPE_REPORT_SECTIONS.map((section,index)=>`<details class="card dipe-section"${index===0?" open":""}><summary>${esc(section.title.replace("{year}",F.an.slice(0,4)))}</summary><div class="dipe-section-body">${section.tables.map(makeTable).join("")}</div></details>`).join("")}</div>`;
+}
 function render(){
  const a=$("#app");
- if((view=="analysis"||view=="quality")&&!canReadAny()||view=="pil"&&!canReadAny()&&!canCal()||view=="import"&&!canImportAny()||Object.hasOwn(R,view)&&!canOpen(view)){a.innerHTML='<div class="card"><p class="no">Votre profil ne permet pas d’accéder à cette rubrique.</p></div>';return}
- if(view=="home")return home(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="users")return teamUsers(a);if(view=="quality")return quality(a);if(view=="analysis")return analysis(a);if(view=="import")return importView(a);return rub(a,view)
+ if((view=="analysis"||view=="quality")&&!canReadAny()||view=="pil"&&!canReadAny()&&!canCal()||view=="import"&&!canImportAny()||view=="dipe-report"&&!canDipeReport()||Object.hasOwn(R,view)&&!canOpen(view)){a.innerHTML='<div class="card"><p class="no">Votre profil ne permet pas d’accéder à cette rubrique.</p></div>';return}
+ if(view=="home")return home(a);if(view=="pil")return pil(a);if(view=="adm")return adm(a);if(view=="users")return teamUsers(a);if(view=="quality")return quality(a);if(view=="analysis")return analysis(a);if(view=="dipe-report")return dipeReport(a);if(view=="import")return importView(a);return rub(a,view)
 }
 function delta(v,p,inv){if(!isFinite(v)||!isFinite(p)||!p)return"";const d=v-p,g=d>0!=!!inv;return` <span class="${d==0?"":g?"up":"dn"}">${d>0?"▲":d<0?"▼":"="} ${fx(Math.abs(d))}</span>`}
 function dataQualityIssues(r,x){
@@ -650,8 +879,11 @@ async function sync(){
   j.ief.forEach(x=>{ch=1;if(x.deleted)delete D[x.id];else D[x.id]=x});
   j.etab.forEach(x=>{ch=1;if(x.deleted)delete Eo[x.id];else Eo[x.id]=x});
   j.cal.forEach(x=>{ch=1;CAL[x.id]=x});
+  (j.dipeSyntheses||[]).forEach(x=>{ch=1;DIPE_SYN[x.id]=x});
+  if(!DIPE_LOADED)DIPE_ERR="";
+  DIPE_LOADED=true;
   if((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))loadUsers();
-  if(ch&&!document.activeElement?.closest("form"))render()}catch(e){}
+  if(ch&&!document.activeElement?.closest("form"))render()}catch(e){if(!DIPE_LOADED){DIPE_ERR="Impossible de charger les données de synthèse : "+e.message;if(view=="dipe-report")render()}}
 }
 async function loadUsers(){
  if(!ADM()&&pt()!="i")return;
@@ -659,8 +891,8 @@ async function loadUsers(){
  catch(e){USERS={};USER_ERR="Impossible de charger les utilisateurs de votre IEF."}
  if(((ADM()&&view=="adm")||(pt()=="i"&&view=="users"))&&!document.activeElement?.closest("form"))render();
 }
-function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};view="home";demo=false;D={};Eo={};CAL={};USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
-function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";D={};Eo={};CAL={};USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
+function start(m){ME=m;USER=m.email;P=m.profil;ACTIVE_PROFILE=m.customProfile||null;F={an:CUR,ief:own()?ownIef():"",com:""};view="home";demo=false;D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;DIPE_MSG="";DIPE_ERR="";USERS={};USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";SINCE=0;document.body.dataset.in="1";menu();render();sync();if(ADM()){loadUsers();loadProfiles()}else if(pt()=="i")loadUsers();clearInterval(tm);tm=setInterval(sync,30000)}
+function showLogin(){clearInterval(tm);ME=null;ACTIVE_PROFILE=null;PROFILES=[];USER="";D={};Eo={};CAL={};DIPE_SYN={};DIPE_DRAFT={};DIPE_INVALID_FIELDS.clear();DIPE_LOADED=false;DIPE_SAVING=false;USER_ERR="";PROFILE_MSG="";PROFILE_ERR="";CAL_ERR="";delete document.body.dataset.in}
 async function logout(){try{await api("POST","logout")}catch(e){}showLogin()}
 $("#lf").onsubmit=async e=>{e.preventDefault();$("#lmsg").textContent="";try{start(await api("POST","login",{email:$("#le").value.trim(),password:$("#lp").value}));$("#lp").value=""}catch(err){$("#lmsg").textContent=err.message}};
 api("GET","me").then(start).catch(showLogin);

@@ -74,10 +74,11 @@ Dans **Administration**, l'administrateur peut créer un profil personnalisé en
 - **Importer** : les profils autorisés, y compris l'administrateur, peuvent charger un CSV (5 Mo maximum) pour une rubrique. Téléchargez le modèle, vérifiez l'aperçu, puis confirmez : les fiches sont ajoutées au statut « Saisi » ; les doublons, fiches existantes et données invalides sont écartés.
 - **Qualité** : consultez la complétude, les fiches manquantes, les valeurs incohérentes et les saisies à valider pour l'année et l'IEF sélectionnées.
 - **Analyses** : comparez les effectifs et indicateurs par IEF, observez leur évolution par année et exportez le rapport en CSV.
+- **Synthèse DIPE** : l’outil réservé au DIPE présente les 10 sections et 19 tableaux du modèle. Les effectifs issus des fiches DIPE sont calculés automatiquement ; les autres indicateurs sont saisissables et sauvegardés par IEF et année scolaire. Le rapport peut être exporté en CSV ou imprimé en PDF. La consultation et la modification suivent les droits DIPE du profil.
 
 ## 7. Exploitation
 - **Mise à jour du site** : modifier dans VS Code → valider → synchroniser (push) : Cloudflare redéploie seul.
-- **Évolution de la base** : ajouter une migration SQL avec le prochain numéro séquentiel (la dernière actuelle est `0003_custom_profiles.sql`), puis exécuter `npm run db:distante` avant de déployer le code qui l'utilise, ou appliquer les migrations automatiquement via GitHub (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, jeton avec la permission « D1 : Edit »).
+- **Évolution de la base** : ajouter une migration SQL avec le prochain numéro séquentiel (la dernière actuelle est `0004_dipe_syntheses.sql`), puis exécuter `npm run db:distante` avant de déployer le code qui l'utilise, ou appliquer les migrations automatiquement via GitHub (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, jeton avec la permission « D1 : Edit »).
 - **Sauvegarde** : `npm run sauvegarde` (fichier `sauvegarde.sql`, non versionné). Cloudflare D1 propose aussi la restauration à un instant donné (Time Travel).
 - **Si vous modifiez les rubriques ou champs** dans `public/index.html`, mettez à jour `src/config.js` (même liste) : l'API refuse les données absentes de cette liste.
 

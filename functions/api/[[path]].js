@@ -5,10 +5,12 @@ import { hashPw, checkPw, token, sha256 } from "../../src/crypto.js";
 const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...h } });
 const E = (s, m) => J({ error: m }, s);
 const now = () => Date.now(), RUB = Object.keys(C.F);
+const DIPE_FIELDS = new Set(C.DIPE_REPORT_FIELDS);
 const okProfil = p => ["admin", "ia", "pl"].includes(p) || (typeof p === "string" && ((p.startsWith("b:") && RUB.includes(p.slice(2))) || (/^[ia]:/.test(p) && C.IEF.includes(p.slice(2)))));
 const customId = p => { const m = /^c:([1-9]\d*)$/.exec(p || ""); return m && Number.isSafeInteger(+m[1]) ? +m[1] : null; };
 const allData = u => u.profil === "admin" || u.profil === "ia";
 const adm = u => u.profil === "admin";
+const dipeRead = u => allData(u) || u.profil === "b:dipe" || u.profil === "i:" + u.ief || u.profil === "a:" + u.ief;
 const inCustomScope = (u, r, i) => !!u.custom && u.custom.ief === i && u.custom.rubriques.includes(r);
 const vr = (u, r, i) => allData(u) || (u.custom ? u.custom.gestion && inCustomScope(u, r, i) : u.profil === "i:" + i || u.profil === "b:" + r);
 const wr = (u, r, i) => allData(u) || (u.custom ? u.custom.saisie && inCustomScope(u, r, i) : vr(u, r, i) || u.profil === "a:" + i);
@@ -207,20 +209,35 @@ export async function onRequest({ request, env }) {
         const calendars = (lecture || calendrier) && rs.length
           ? await db.prepare(`SELECT * FROM cal_ief WHERE ts > ? AND ief = ? AND r IN ${inR}`).bind(since, ief, ...rs).all()
           : { results: [] };
+        const dipeSyntheses = rs.includes("dipe") && (lecture || gestion)
+          ? await db.prepare(`SELECT * FROM dipe_syntheses WHERE ts > ? AND ief = ?${lecture || gestion ? "" : " AND par = ?"}`).bind(...(lecture || gestion ? [since, ief] : [since, ief, u.email])).all()
+          : { results: [] };
         return J({
           now: t,
           ief: data.results.map(x => x.deleted ? { id: x.id, deleted: true, ts: x.ts } : { id: x.id, r: x.r, an: x.an, ief: x.ief, com: x.com, st: x.st, ts: x.ts, par: x.par, ...JSON.parse(x.data) }),
           etab: etabs.results.map(x => x.deleted ? { id: x.id, deleted: true, ts: x.ts } : { id: x.id, r: x.r, ief: x.ief, nom: x.nom, ts: x.ts }),
-          cal: calendars.results.map(x => ({ id: x.id, an: x.an, r: x.r, ief: x.ief, date: x.date, ts: x.ts }))
+          cal: calendars.results.map(x => ({ id: x.id, an: x.an, r: x.r, ief: x.ief, date: x.date, ts: x.ts })),
+          dipeSyntheses: dipeSyntheses.results.map(x => ({ id: x.id, an: x.an, ief: x.ief, data: JSON.parse(x.data), par: x.par, ts: x.ts }))
         });
       }
-      const [f, e, c, ci] = await db.batch(["fiches", "etab", "cal", "cal_ief"].map(x => db.prepare(`SELECT * FROM ${x} WHERE ts > ?`).bind(since)));
+      const [f, e, c, ci, ds] = await db.batch(["fiches", "etab", "cal", "cal_ief", "dipe_syntheses"].map(x => db.prepare(`SELECT * FROM ${x} WHERE ts > ?`).bind(since)));
       return J({
         now: t,
         ief: f.results.map(x => x.deleted ? { id: x.id, deleted: true, ts: x.ts } : { id: x.id, r: x.r, an: x.an, ief: x.ief, com: x.com, st: x.st, ts: x.ts, par: x.par, ...JSON.parse(x.data) }),
         etab: e.results.map(x => x.deleted ? { id: x.id, deleted: true, ts: x.ts } : { id: x.id, r: x.r, ief: x.ief, nom: x.nom, ts: x.ts }),
-        cal: [...c.results, ...ci.results].map(x => ({ id: x.id, an: x.an, r: x.r, ief: x.ief || "", date: x.date, ts: x.ts }))
+        cal: [...c.results, ...ci.results].map(x => ({ id: x.id, an: x.an, r: x.r, ief: x.ief || "", date: x.date, ts: x.ts })),
+        dipeSyntheses: ds.results.filter(x => dipeRead(u) && (allData(u) || u.profil === "b:dipe" || x.ief === u.ief)).map(x => ({ id: x.id, an: x.an, ief: x.ief, data: JSON.parse(x.data), par: x.par, ts: x.ts }))
       });
+    }
+    if (a === "dipe-synthese" && m === "PUT" && b) {
+      const { an, ief, data } = body;
+      if (!/^\d{4}-\d{4}$/.test(an) || !C.IEF.includes(ief) || b !== [an, C.IEF.indexOf(ief)].join("_")) return E(400, "Année, IEF ou identifiant invalide");
+      if (u.custom ? (!u.custom.rubriques.includes("dipe") || (!u.custom.lecture && !u.custom.gestion)) : (!dipeRead(u) || (!allData(u) && u.profil !== "b:dipe" && ief !== u.ief))) return E(403, "Votre profil ne permet pas de modifier cette synthèse DIPE.");
+      if (!wr(u, "dipe", ief)) return E(403, "Droits insuffisants pour modifier la synthèse DIPE.");
+      if (!data || typeof data !== "object" || Array.isArray(data) || Object.entries(data).some(([k, v]) => !DIPE_FIELDS.has(k) || !num(v))) return E(400, "Les indicateurs DIPE doivent être des nombres entiers valides.");
+      await db.prepare("INSERT INTO dipe_syntheses(id, an, ief, data, par, ts) VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, par = excluded.par, ts = excluded.ts")
+        .bind(b, an, ief, JSON.stringify(data), u.email, now()).run();
+      return J({ ok: 1 });
     }
     if (a === "ief" && m === "PUT" && b) return await putFiche(db, u, b, body);
     if (a === "ief" && m === "DELETE" && b) {

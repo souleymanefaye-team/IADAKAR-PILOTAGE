@@ -31,6 +31,10 @@ class Statement {
     if (this.sql.includes("FROM fiches WHERE ts")) return { results: this.db.fiches.filter(x => x.ts > since && x.ief === ief && rubriques.includes(x.r)) };
     if (this.sql.includes("FROM etab WHERE ts")) return { results: this.db.etabs.filter(x => x.ts > since && x.ief === ief && rubriques.includes(x.r)) };
     if (this.sql.includes("FROM cal_ief WHERE ts")) return { results: this.db.calendars.filter(x => x.ts > since && x.ief === ief && rubriques.includes(x.r)) };
+    if (this.sql.includes("FROM dipe_syntheses WHERE ts")) {
+      const scopedIef = /AND ief = \?/.test(this.sql), par = this.sql.includes("AND par = ?") ? this.params.at(-1) : null;
+      return { results: this.db.syntheses.filter(x => x.ts > since && (!scopedIef || x.ief === ief) && (!par || x.par === par)) };
+    }
     return { results: [] };
   }
   async run() { this.db.writes.push({ sql: this.sql, params: this.params }); return { success: true }; }
@@ -46,11 +50,14 @@ class Database {
       { id: "other-rubric", r: "sec", an: "2025-2026", ief: "Dakar-Plateau", com: "Plateau", st: "saisi", ts: 1, par: "other@example.sn", data: '{"g":3,"f":4}' },
       { id: "other-ief", r: "elem", an: "2025-2026", ief: "Grand Dakar", com: "Grand Dakar", st: "saisi", ts: 1, par: "other@example.sn", data: '{"g":5,"f":6}' }
     ];
+    this.syntheses = [];
     this.etabs = [{ id: "school", r: "elem", ief: "Dakar-Plateau", nom: "École A", ts: 1, deleted: 0 }];
     this.calendars = [{ id: "2025-2026_elem_0", an: "2025-2026", r: "elem", ief: "Dakar-Plateau", date: "2026-03-01", ts: 1 }];
   }
   prepare(sql) { return new Statement(this, sql); }
-  async batch(statements) { return Promise.all(statements.map(statement => statement.run())); }
+  async batch(statements) {
+    return Promise.all(statements.map(statement => statement.sql.trimStart().startsWith("SELECT") ? statement.all() : statement.run()));
+  }
 }
 
 async function request(path, method = "GET", body) {
@@ -84,6 +91,78 @@ test("calendar-only profiles do not receive fiche or establishment data", async 
   assert.deepEqual(result.ief, []);
   assert.deepEqual(result.etab, []);
   assert.deepEqual(result.cal.map(x => x.id), ["2025-2026_elem_0"]);
+});
+
+test("custom DIPE reports are limited to the assigned IEF", async () => {
+  request.db.profile = { ...profile, rubriques: '["dipe"]' };
+  request.db.syntheses = [
+    { id: "2025-2026_0", an: "2025-2026", ief: "Dakar-Plateau", data: '{"activity_rooms":3}', par: "agent@example.sn", ts: 1 },
+    { id: "2025-2026_1", an: "2025-2026", ief: "Grand Dakar", data: '{"activity_rooms":9}', par: "other@example.sn", ts: 1 }
+  ];
+  const response = await request("data?since=0");
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.deepEqual(result.dipeSyntheses.map(x => x.id), ["2025-2026_0"]);
+});
+
+test("standard DIPE access is restricted to DIPE roles and the user's IEF", async () => {
+  request.db.user = { ...user, profil: "i:Dakar-Plateau", custom_profile_id: null };
+  request.db.syntheses = [
+    { id: "2025-2026_0", an: "2025-2026", ief: "Dakar-Plateau", data: '{"activity_rooms":3}', par: "agent@example.sn", ts: 1 },
+    { id: "2025-2026_1", an: "2025-2026", ief: "Grand Dakar", data: '{"activity_rooms":9}', par: "other@example.sn", ts: 1 }
+  ];
+  const response = await request("data?since=0");
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).dipeSyntheses.map(x => x.id), ["2025-2026_0"]);
+  request.db.user = { ...user, profil: "b:elem", custom_profile_id: null };
+  const denied = await request("dipe-synthese/2025-2026_0", "PUT", {
+    an: "2025-2026", ief: "Dakar-Plateau", data: { activity_rooms: 4 }
+  });
+  assert.equal(denied.status, 403);
+  assert.equal(request.db.writes.length, 0);
+});
+
+test("IEF agent can save the DIPE synthesis only for their IEF", async () => {
+  request.db.user = { ...user, profil: "a:Dakar-Plateau", custom_profile_id: null };
+  const allowed = await request("dipe-synthese/2025-2026_0", "PUT", {
+    an: "2025-2026", ief: "Dakar-Plateau", data: { activity_rooms: 4 }
+  });
+  assert.equal(allowed.status, 200);
+  const denied = await request("dipe-synthese/2025-2026_1", "PUT", {
+    an: "2025-2026", ief: "Grand Dakar", data: { activity_rooms: 4 }
+  });
+  assert.equal(denied.status, 403);
+  assert.equal(request.db.writes.length, 1);
+});
+
+test("custom data-entry-only profile cannot read or overwrite shared DIPE reports", async () => {
+  request.db.profile = { ...profile, rubriques: '["dipe"]', lecture: 0, saisie: 1 };
+  request.db.syntheses = [
+    { id: "2025-2026_0", an: "2025-2026", ief: "Dakar-Plateau", data: '{"activity_rooms":3}', par: "other@example.sn", ts: 1 }
+  ];
+  const response = await request("data?since=0");
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).dipeSyntheses, []);
+  const write = await request("dipe-synthese/2025-2026_0", "PUT", {
+    an: "2025-2026", ief: "Dakar-Plateau", data: { activity_rooms: 4 }
+  });
+  assert.equal(write.status, 403);
+  assert.equal(request.db.writes.length, 0);
+});
+
+test("custom DIPE write access validates indicator keys and values", async () => {
+  request.db.profile = { ...profile, rubriques: '["dipe"]', saisie: 1 };
+  const id = "2025-2026_0";
+  const allowed = await request(`dipe-synthese/${id}`, "PUT", {
+    an: "2025-2026", ief: "Dakar-Plateau", data: { activity_rooms: 4 }
+  });
+  assert.equal(allowed.status, 200);
+  assert.equal(request.db.writes.length, 1);
+  assert.equal(request.db.writes[0].params[0], id);
+  const invalid = await request(`dipe-synthese/${id}`, "PUT", {
+    an: "2025-2026", ief: "Dakar-Plateau", data: { activity_rooms: -1 }
+  });
+  assert.equal(invalid.status, 400);
 });
 
 test("custom profile cannot write outside its assigned IEF or rubric", async () => {
